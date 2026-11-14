@@ -26,12 +26,3 @@ defineProps({
         </ul>
     </div>
 </template>
-
-<style scoped>
-h3 {
-    font-size: 48px;
-    margin-bottom: 12px;
-}
-
-
-</style>

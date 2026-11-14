@@ -9,7 +9,7 @@ const handleScroll = () => {
 }
 
 onMounted(() => {
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
@@ -25,14 +25,13 @@ onUnmounted(() => {
                     <img src="@/assets/logo.png" alt="Wibi Plein Logo" id="hero-logo"
                         :class="{ 'scrolled': scrolled }" />
                     <div class="hero-text">
-                        <h1>Professionele stalling voor campers, caravans & oldtimers</h1>
+                        <h1>Professionele stalling voor campers, caravans &amp; oldtimers</h1>
                     </div>
                 </div>
             </Transition>
             <Transition name="slide-right" appear>
                 <div class="hero-right">
-                    <div class="industrial-square">
-                    </div>
+                    <div class="industrial-square"></div>
                 </div>
             </Transition>
         </section>
@@ -40,7 +39,7 @@ onUnmounted(() => {
     </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 #intro {
     margin-bottom: 480px;
 }
@@ -62,15 +61,16 @@ onUnmounted(() => {
 #hero-logo {
     height: 560px;
     transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
 
-#hero-logo.scrolled {
-    height: 80px;
+    &.scrolled {
+        height: 80px;
+    }
 }
 
 .hero-text {
     h1 {
-        font-size: 2.5rem;
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-bold);
         color: #1B3b5b;
         line-height: 1.2;
         margin-bottom: 1rem;
@@ -92,7 +92,6 @@ onUnmounted(() => {
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
-
     box-shadow: 0 15px 35px rgba(27, 59, 91, 0.08);
     transition: transform 0.4s ease, border-color 0.4s ease;
 
@@ -101,51 +100,4 @@ onUnmounted(() => {
     }
 }
 
-.slide-left-enter-from {
-    opacity: 0;
-    transform: translateX(-40px);
-}
-
-.slide-right-enter-from {
-    opacity: 0;
-    transform: translateX(40px);
-}
-
-.slide-left-enter-active,
-.slide-right-enter-active {
-    transition: all 2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.slide-left-enter-to,
-.slide-right-enter-to {
-    opacity: 1;
-    transform: translateX(0);
-}
-
-@media (max-width: 1024px) {
-    .hero-section {
-        width: 100%;
-        left: 0;
-        transform: none;
-        grid-template-columns: 1fr;
-        text-align: center;
-        min-height: auto;
-        gap: 3rem;
-        padding: 2rem;
-
-        .hero-left {
-            padding-left: 0;
-        }
-
-        .hero-right {
-            width: 100%;
-        }
-
-        .industrial-square {
-            border-right: 2px solid #1B3b5b;
-            border-radius: 20px;
-            height: 400px;
-        }
-    }
-}
 </style>

@@ -35,7 +35,7 @@ const services = [
 
 #services {
   max-width: 900px;
-  margin: 2rem auto;
+  margin: 2dvh auto;
   padding: 0 1rem;
 }
 
@@ -46,12 +46,13 @@ const services = [
 #services-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
+  gap: 2dvh;
 }
 
 @media (max-width: 768px) {
   #services-grid {
     display: flex;
+    gap: 1.5dvh;
   }
 }
 </style>

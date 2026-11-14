@@ -1,43 +1,113 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import defaultHeroImg from '@/assets/hero.jpg'
 
+const props = defineProps({
+    height: {
+        type: String,
+        default: '19dvh'
+    },
+    image: {
+        type: String,
+        default: ''
+    },
+    show: {
+        type: Boolean,
+        default: true
+    }
+})
+
+const heroRef = ref(null)
+const isInView = ref(false)
 const borderReady = ref(false)
+
+let observer = null
+let initTimeout = null
+
+onMounted(() => {
+    initTimeout = setTimeout(() => {
+        observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    isInView.value = true
+                    observer.disconnect()
+                }
+            },
+            {
+                rootMargin: '0px 0px -15% 0px',
+                threshold: 0.2
+            }
+        )
+
+        if (heroRef.value) {
+            observer.observe(heroRef.value)
+        }
+    }, 100)
+})
+
+onUnmounted(() => {
+    if (initTimeout) clearTimeout(initTimeout)
+    if (observer) observer.disconnect()
+})
+
+const isActive = computed(() => props.show && isInView.value)
 
 const onBorderFinished = () => {
     borderReady.value = true
 }
+
+const wrapperStyle = computed(() => ({
+    '--hero-height': props.height
+}))
+
+const imageStyle = computed(() => ({
+    backgroundImage: `url('${props.image || defaultHeroImg}')`
+}))
 </script>
 
 <template>
-    <div class="hero-right">
-        <div class="industrial-square" @animationend.self="onBorderFinished">
-            <div class="image-reveal-wrapper" :class="{ 'is-revealed': borderReady }">
-                <div class="hero-image"></div>
+    <div ref="heroRef" class="hero-wrapper" :style="wrapperStyle">
+        <div v-if="isActive" class="hero-content">
+            <div class="industrial-square" @animationend.self="onBorderFinished">
+                <div class="image-reveal-wrapper" :class="{ 'is-revealed': borderReady }">
+                    <div class="hero-image-inner" :style="imageStyle"></div>
+                </div>
             </div>
         </div>
     </div>
 </template>
 
 <style scoped lang="scss">
-.hero-right {
+.hero-wrapper {
     width: 100%;
+    height: var(--hero-height, 19dvh);
+    min-height: var(--hero-height, 19dvh);
+    max-height: var(--hero-height, 19dvh);
+    flex-shrink: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.hero-content {
+    width: 100%;
+    height: 100%;
+    animation: fadeInHero 0.6s ease forwards;
 }
 
 .industrial-square {
     width: 100%;
-    height: 812px;
-    box-shadow: 0 15px 35px rgba(27, 59, 91, 0.08);
-    border-radius: 16px 0 0 16px;
+    height: 100%;
     overflow: hidden;
     position: relative;
+    box-shadow: 0 15px 35px rgba(27, 59, 91, 0.08);
+    border-radius: 8px;
 
     &::after {
         content: '';
         position: absolute;
         inset: 0;
         border: 2px solid #1B3b5b;
-        border-right: none;
-        border-radius: 16px 0 0 16px;
+        border-radius: 8px;
         pointer-events: none;
         animation: drawBorder 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -53,20 +123,31 @@ const onBorderFinished = () => {
     &.is-revealed {
         animation: revealImage 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
-        .hero-image {
+        .hero-image-inner {
             animation: scaleImage 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
     }
 }
 
-.hero-image {
+.hero-image-inner {
     width: 100%;
     height: 100%;
-    background-image: url('@/assets/hero.jpg');
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
     transform: scaleX(1.5);
+}
+
+@keyframes fadeInHero {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes drawBorder {
@@ -104,18 +185,6 @@ const onBorderFinished = () => {
 
     100% {
         transform: scaleX(1);
-    }
-}
-
-@media (max-width: 1024px) {
-    .industrial-square {
-        border-radius: 16px;
-        height: 240px;
-
-        &::after {
-            border-right: 2px solid #1B3b5b;
-            border-radius: 16px;
-        }
     }
 }
 </style>

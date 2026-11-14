@@ -28,8 +28,8 @@ const onIntroBarReady = () => {
 
 <template>
     <div id="intro-mobile">
-        <div v-if="!showHeroImg" id="hero-placeholder"></div>
-        <HeroImg v-else id="hero-fade-in" />
+        <div v-if="!showHeroImg" class="hero-placeholder"></div>
+        <HeroImg v-else class="hero-fade-in" height="19dvh" />
         <h1>
             <span v-for="(word, index) in words" :key="index" class="fade-word"
                 :class="{ 'visible': index < visibleCount }">
@@ -46,20 +46,22 @@ const onIntroBarReady = () => {
 @use '@/assets/transitions.scss';
 
 #intro-mobile {
-    margin: 0 24px;
-    height: 800px;
+    height: 115dvh;
 }
 
-#hero-placeholder {
-    height: 240px;
+.hero-placeholder {
+    height: 19dvh;
     width: 100%;
-    background: transparent;
+}
+
+.hero-fade-in {
+    animation: fadeInComponent 0.6s ease forwards;
 }
 
 h1 {
     line-height: 1.4;
     min-height: 150px;
-    padding: 56px 0;
+    padding: 5dvh 0;
 }
 
 .fade-word {
@@ -68,16 +70,12 @@ h1 {
     transform: translateY(6px);
     display: inline-block;
     transition: opacity 0.5s ease, filter 0.5s ease, transform 0.5s ease;
-}
 
-.fade-word.visible {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-}
-
-#hero-fade-in {
-    animation: fadeInComponent 0.6s ease forwards;
+    &.visible {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
 }
 
 @keyframes fadeInComponent {

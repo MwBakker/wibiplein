@@ -40,76 +40,52 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <section id="contact">
-    <div class="contact-card card-widget">
-      <h2>Neem contact op</h2>
-      <p class="subtitle">Heb je een vraag over stalling of statiegeld? Vul het formulier in en we reageren snel!</p>
-      <div v-if="isSubmitted" class="success-message">
-        Bedankt voor je bericht! We nemen snel contact met je op.
-      </div>
-      <div v-if="errorMessage" class="error-message">
-        {{ errorMessage }}
-      </div>
-      <form v-if="!isSubmitted" @submit.prevent="handleSubmit" class="contact-form">
-        <div class="form-group">
-          <label for="name">Naam</label>
-          <input type="text" id="name" v-model="form.name" required placeholder="Je volledige naam">
-        </div>
-        <div class="form-group">
-          <label for="email">E-mailadres</label>
-          <input type="email" id="email" v-model="form.email" required placeholder="naam@voorbeeld.nl">
-        </div>
-        <div class="form-group">
-          <label for="subject">Onderwerp</label>
-          <select id="subject" v-model="form.subject">
-            <option value="stalling">Stalling</option>
-            <option value="statiegeld">Statiegeld</option>
-            <option value="anders">Anders</option>
-          </select>
-        </div>
-        <div class="form-group" v-if="form.subject === 'stalling'">
-          <label for="vehicleType">Type voertuig</label>
-          <select id="vehicleType" v-model="form.vehicleType">
-            <option value="oldtimer">Oldtimer</option>
-            <option value="camper">Camper</option>
-            <option value="caravan">Caravan</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="message">Bericht</label>
-          <textarea id="message" v-model="form.message" rows="5" required
-            placeholder="Typ hier je bericht..."></textarea>
-        </div>
-        <button type="submit" class="submit-btn" :disabled="isLoading">
-          {{ isLoading ? 'Bezig met verzenden...' : 'Verstuur bericht' }}
-        </button>
-      </form>
+  <section id="contact" class="container-tile">
+    <h2>Neem contact op</h2>
+    <p>Heb je een vraag over stalling of statiegeld? Vul het formulier in en we reageren snel!</p>
+    <div v-if="isSubmitted" class="success-message">
+      Bedankt voor je bericht! We nemen snel contact met je op.
     </div>
+    <div v-if="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+    <form v-if="!isSubmitted" @submit.prevent="handleSubmit" class="contact-form">
+      <div class="form-group">
+        <label for="name">Naam</label>
+        <input type="text" id="name" v-model="form.name" required placeholder="Je volledige naam">
+      </div>
+      <div class="form-group">
+        <label for="email">E-mailadres</label>
+        <input type="email" id="email" v-model="form.email" required placeholder="naam@voorbeeld.nl">
+      </div>
+      <div class="form-group">
+        <label for="subject">Onderwerp</label>
+        <select id="subject" v-model="form.subject">
+          <option value="stalling">Stalling</option>
+          <option value="statiegeld">Statiegeld</option>
+          <option value="anders">Anders</option>
+        </select>
+      </div>
+      <div class="form-group" v-if="form.subject === 'stalling'">
+        <label for="vehicleType">Type voertuig</label>
+        <select id="vehicleType" v-model="form.vehicleType">
+          <option value="oldtimer">Oldtimer</option>
+          <option value="camper">Camper</option>
+          <option value="caravan">Caravan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="message">Bericht</label>
+        <textarea id="message" v-model="form.message" rows="5" required placeholder="Typ hier je bericht..."></textarea>
+      </div>
+      <button type="submit" class="submit-btn" :disabled="isLoading">
+        {{ isLoading ? 'Bezig met verzenden...' : 'Verstuur bericht' }}
+      </button>
+    </form>
   </section>
 </template>
 
 <style scoped lang="scss">
-#contact {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 40px 20px;
-}
-
-.contact-card {
-  width: 65%;
-
-  h2 {
-    font-size: 28px;
-    margin-bottom: 8px;
-  }
-}
-
-.subtitle {
-  color: #666;
-  font-size: 16px;
-  margin-bottom: 30px;
-}
 
 .contact-form {
   display: flex;
@@ -123,22 +99,21 @@ const handleSubmit = async () => {
   gap: 8px;
 
   label {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
     color: #1B3b5b;
   }
 
   input,
   select,
   textarea {
+    font-size: var(--font-size-base);
+    font-family: inherit;
     padding: 12px 16px;
     border: 1px solid #d1d9e0;
     border-radius: 8px;
-    font-size: 16px;
-    color: #333;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
-    font-family: inherit;
 
     &:focus {
       border-color: #1B3b5b;
@@ -154,11 +129,11 @@ const handleSubmit = async () => {
 .submit-btn {
   background-color: #1B3b5b;
   color: #ffffff;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
   padding: 14px;
   border: none;
   border-radius: 8px;
-  font-size: 16px;
-  font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s, transform 0.1s;
   margin-top: 10px;
@@ -178,26 +153,25 @@ const handleSubmit = async () => {
 }
 
 .success-message {
+  font-size: var(--font-size-base);
   background-color: #e6f4ea;
   color: #137333;
   padding: 20px;
   border-radius: 8px;
-  font-weight: 600;
   text-align: center;
-  font-size: 16px;
 }
 
 .error-message {
+  font-size: var(--font-size-base);
   background-color: #fce8e6;
   color: #c5221f;
   padding: 15px;
   border-radius: 8px;
   margin-bottom: 20px;
-  font-size: 14px;
 }
 
 @media (max-width: 768px) {
-  .contact-card{
+  .contact-card {
     width: 100%;
   }
 }

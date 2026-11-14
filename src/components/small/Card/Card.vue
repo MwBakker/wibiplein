@@ -46,6 +46,7 @@ defineProps({
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
+  align-items: center;
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   box-shadow: 0 8px 20px rgba(27, 59, 91, 0.05);
 
@@ -71,16 +72,11 @@ defineProps({
   }
 
   h3 {
-    font-size: 1.35rem;
     color: #1B3b5b;
     margin-bottom: 0.5rem;
-    font-weight: 700;
   }
 
   .description {
-    color: #4a5568;
-    font-size: 0.9rem;
-    line-height: 1.45;
     margin-bottom: 1rem;
   }
 
@@ -90,7 +86,6 @@ defineProps({
     margin: auto 0 0 0;
 
     li {
-      font-size: 0.85rem;
       color: #2d3748;
       margin-bottom: 0.4rem;
       display: flex;
@@ -100,7 +95,6 @@ defineProps({
 
     .bullet {
       color: #2E8B57;
-      font-weight: bold;
     }
   }
 

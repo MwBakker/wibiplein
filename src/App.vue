@@ -1,11 +1,11 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import NavBarDesktop from '@/components/base/nav/desktop.vue';
-import NavBarMobile from '@/components/base/nav/mobile.vue';
+import NavBarDesktop from '@/components/base/nav/Desktop.vue';
+import NavBarMobile from '@/components/base/nav/Mobile.vue';
 import IntroDesktop from '@/components/intro/Desktop.vue';
 import IntroMobile from '@/components/intro/Mobile.vue';
-import StorageDesktop from '@/components/storage/Desktop.vue'; // Pas het pad eventueel aan naar jouw folderstructuur
-import StorageMobile from '@/components/storage/Mobile.vue';   // Pas het pad eventueel aan naar jouw folderstructuur
+import StorageDesktop from '@/components/storage/Desktop.vue';
+import StorageMobile from '@/components/storage/Mobile.vue';
 import Deposits from '@/components/Deposits.vue';
 import ContactForm from '@/components/ContactForm.vue';
 import Footer from './components/base/Footer.vue';
@@ -55,25 +55,19 @@ onUnmounted(() => {
 
 <template>
   <component :is="isMobile ? NavBarMobile : NavBarDesktop" />
-
   <div id="content">
     <component :is="isMobile ? IntroMobile : IntroDesktop" />
-
-    <!-- Storage met Intersection Observer en dynamische component wissel -->
-    <div ref="storageWrapper">
+    <div ref="storageWrapper" id="storage-wrapper">
       <Transition name="fade-up">
         <component v-if="isStorageVisible" :is="isMobile ? StorageMobile : StorageDesktop" id="storage" />
       </Transition>
     </div>
-
     <Transition name="fade-up">
       <Deposits id="deposit" />
     </Transition>
-
     <ContactForm />
   </div>
-
-  <Footer />
+  <Footer id="footer" />
 </template>
 
 <style scoped>
@@ -86,7 +80,7 @@ onUnmounted(() => {
 
 #storage,
 #deposit {
-  margin-bottom: 720px;
+  margin-bottom: 20dvh;
 }
 
 .fade-up-enter-active {
@@ -105,7 +99,8 @@ onUnmounted(() => {
 
 @media (max-width: 768px) {
   #content {
-    padding-top: 116px;
+    padding-top: 16dvh;
+    margin: 0 24px;
   }
 }
 </style>

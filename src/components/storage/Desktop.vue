@@ -17,6 +17,34 @@ const getHeaderUrl = (folder, filename) => new URL(`../assets/storage/${folder}/
 
 const storageTypes = [
   {
+    id: 'oldtimers',
+    title: 'Oldtimers',
+    icon: getIconUrl('car'),
+    headerImgTop: getHeaderUrl('oldtimer', 'left'),
+    headerImgBottom: getHeaderUrl('oldtimer', 'right'),
+    description: 'Constante en geventileerde omgeving om uw klassieker in topconditie te houden.',
+    longDescription: 'Klassiekers vragen om speciale zorg en liefde. In onze afgesloten, constante omgeving blijft jouw waardevolle auto geventileerd en perfect geconditioneerd bewaard.',
+    features: [
+      'Behoud van lak en metaal tegen roest',
+      'Discreet en veilig ondergebracht',
+      'Met liefde en zorg beheerd terrein'
+    ]
+  },
+  {
+    id: 'campers',
+    title: 'Campers',
+    icon: getIconUrl('camper'),
+    headerImgTop: getHeaderUrl('camper', 'left'),
+    headerImgBottom: getHeaderUrl('camper', 'right'),
+    description: 'Geschikt voor zowel compacte buscampers als grote integraalcampers.',
+    features: [
+      'Royaal bemeten inrijhoogte',
+      'Ruimte om op uw gemak in en uit te pakken',
+      'Goede beveiliging van het terrein'
+    ],
+    longDescription: 'Een camper is een kostbaar bezit dat veel te lijden heeft onder weersinvloeden. Onze ruime, vorstvrije stalling biedt een geconditioneerde omgeving waar je camper schoon, droog en direct klaar voor vertrek blijft.'
+  },
+  {
     id: 'motoren',
     title: 'Motoren',
     icon: getIconUrl('motorcycle'),
@@ -42,34 +70,6 @@ const storageTypes = [
       'Beschermd tegen UV-straling en vocht',
       'Schoon en droog voor het kampeerseizoen',
       'Brede doorgangen voor gemakkelijk parkeren'
-    ]
-  },
-  {
-    id: 'campers',
-    title: 'Campers',
-    icon: getIconUrl('camper'),
-    headerImgTop: getHeaderUrl('camper', 'left'),
-    headerImgBottom: getHeaderUrl('camper', 'right'),
-    description: 'Geschikt voor zowel compacte buscampers als grote integraalcampers.',
-    features: [
-      'Royaal bemeten inrijhoogte',
-      'Ruimte om op uw gemak in en uit te pakken',
-      'Goede beveiliging van het terrein'
-    ],
-    longDescription: 'Een camper is een kostbaar bezit dat veel te lijden heeft onder weersinvloeden. Onze ruime, vorstvrije stalling biedt een geconditioneerde omgeving waar je camper schoon, droog en direct klaar voor vertrek blijft.'
-  },
-  {
-    id: 'oldtimers',
-    title: 'Oldtimers',
-    icon: getIconUrl('car'),
-    headerImgTop: getHeaderUrl('oldtimer', 'left'),
-    headerImgBottom: getHeaderUrl('oldtimer', 'right'),
-    description: 'Constante en geventileerde omgeving om uw klassieker in topconditie te houden.',
-    longDescription: 'Klassiekers vragen om speciale zorg en liefde. In onze afgesloten, constante omgeving blijft jouw waardevolle auto geventileerd en perfect geconditioneerd bewaard.',
-    features: [
-      'Behoud van lak en metaal tegen roest',
-      'Discreet en veilig ondergebracht',
-      'Met liefde en zorg beheerd terrein'
     ]
   }
 ]
@@ -241,14 +241,14 @@ const getCardStyle = (index) => {
   margin-bottom: 124px;
 
   h2 {
-    font-size: 2rem;
+    font-size: var(--font-size-3xl);
     color: #1B3b5b;
     margin-bottom: 0.4rem;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
   }
 
   p {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
     color: rgba(27, 59, 91, 0.8);
   }
 }
