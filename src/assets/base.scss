@@ -8,15 +8,15 @@
   --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --font-size-2xs: 0.625rem; // 10px
-  --font-size-xs: 0.6875rem; // 11px
-  --font-size-sm: 0.8125rem; // 13px
-  --font-size-base: 0.9375rem; // 15px
-  --font-size-lg: 1.0625rem; // 17px
-  --font-size-xl: 1.25rem; // 20px
-  --font-size-2xl: 1.5rem; // 24px
-  --font-size-3xl: 1.875rem; // 30px
-  --font-size-4xl: 2.25rem; // 36px
+  --font-size-2xs: 0.6875rem; // ~11px op mobiel -> ~14px op 2K
+  --font-size-xs: 0.75rem;    // ~12px op mobiel -> ~15px op 2K
+  --font-size-sm: 0.875rem;   // ~14px op mobiel -> ~17.5px op 2K
+  --font-size-base: 1rem;     // ~16px op mobiel -> ~20px op 2K
+  --font-size-lg: 1.125rem;   // ~18px op mobiel -> ~22.5px op 2K
+  --font-size-xl: 1.35rem;    // ~21.6px op mobiel -> ~27px op 2K
+  --font-size-2xl: 1.65rem;   // ~26.4px op mobiel -> ~33px op 2K
+  --font-size-3xl: 2rem;      // ~32px op mobiel -> ~40px op 2K
+  --font-size-4xl: 2.5rem;    // ~40px op mobiel -> ~50px op 2K
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -25,12 +25,12 @@
   --font-weight-extrabold: 800;
 
   --line-height-tight: 1.25;
-  --line-height-base: 1.5;
-  --line-height-loose: 1.75;
+  --line-height-base: 1.6;
+  --line-height-loose: 1.8;
 }
 
 html {
-  font-size: 100%;
+  font-size: clamp(15px, 0.85rem + 0.35vw, 20px);
   box-sizing: border-box;
 }
 
@@ -47,7 +47,7 @@ body {
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-base);
   color: #111827;
-  background-color: #f9fafb;
+  background-image: url("/src/assets/background.svg");
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -64,6 +64,7 @@ h6 {
   color: #0f172a;
   margin-top: 0;
   margin-bottom: 0.75em;
+  letter-spacing: -0.015em;
 }
 
 h1 {
@@ -117,15 +118,15 @@ label {
 .sub-container-tile {
   border-radius: 8px;
   box-shadow: 0 15px 35px rgba(27, 59, 91, 0.08);
-  border: 2px solid #1B3b5b;
-  padding: 16px;
+  border: 1.5px solid #1B3b5b;
+  padding: 3rem;
   backdrop-filter: blur(10px);
 
   h2 {
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
     color: #1B3b5b;
-    margin-bottom: 8px;
+    margin-bottom: 0.5rem;
   }
 }
 
@@ -139,3 +140,11 @@ label {
     margin-bottom: 1rem;
   }
 }
+
+  @media (max-width: 768px) {
+    .container-tile,
+    .sub-container-tile {
+        padding: 1rem;
+    }
+  }
+

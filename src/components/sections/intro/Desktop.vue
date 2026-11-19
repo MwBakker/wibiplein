@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import IntroBar from './IntroBar.vue'
+import IntroBar from '@/components/sections/intro/IntroBar.vue'
+import HeroImg from '@/components/HeroImg.vue'
 
 const scrolled = ref(false)
 
@@ -20,28 +21,38 @@ onUnmounted(() => {
 <template>
     <div id="intro">
         <section class="hero-section">
-            <Transition name="slide-left" appear>
-                <div class="hero-left">
-                    <img src="@/assets/logo.png" alt="Wibi Plein Logo" id="hero-logo"
-                        :class="{ 'scrolled': scrolled }" />
+            <div class="hero-left">
+                <Transition name="fade-up" appear>
+                    <div class="hero-logo-wrapper">
+                        <img src="@/assets/logo.png" alt="Wibi Plein Logo" id="hero-logo"
+                            :class="{ 'scrolled': scrolled }" />
+                    </div>
+                </Transition>
+                <Transition name="fade-down" appear>
                     <div class="hero-text">
                         <h1>Professionele stalling voor campers, caravans &amp; oldtimers</h1>
                     </div>
-                </div>
-            </Transition>
+                </Transition>
+            </div>
             <Transition name="slide-right" appear>
-                <div class="hero-right">
-                    <div class="industrial-square"></div>
-                </div>
+                <HeroImg id="hero-intro" height="63dvh"></HeroImg>
             </Transition>
         </section>
-        <IntroBar />
+        <Transition name="fade-up" appear>
+            <IntroBar class="intro-bar-delayed" />
+        </Transition>
     </div>
 </template>
 
 <style scoped lang="scss">
+@use '@/assets/transitions.scss';
+
 #intro {
     margin-bottom: 480px;
+}
+
+#hero-intro {
+    width: 49%;
 }
 
 .hero-section {
@@ -49,7 +60,7 @@ onUnmounted(() => {
     gap: 4rem;
     width: 100vw;
     position: relative;
-    margin-bottom: 48px;
+    margin-bottom: 10dvh;
     left: 50%;
     transform: translateX(-50%);
 }
@@ -59,7 +70,7 @@ onUnmounted(() => {
 }
 
 #hero-logo {
-    height: 560px;
+    height: 36dvh;
     transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
     &.scrolled {
@@ -69,6 +80,8 @@ onUnmounted(() => {
 
 .hero-text {
     h1 {
+        margin-top: 64px;
+        margin-right: 30%;
         font-size: var(--font-size-4xl);
         font-weight: var(--font-weight-bold);
         color: #1B3b5b;
@@ -77,27 +90,7 @@ onUnmounted(() => {
     }
 }
 
-.hero-right {
-    width: 100%;
+.intro-bar-delayed.fade-up-enter-active {
+    transition-delay: 2.8s;
 }
-
-.industrial-square {
-    width: 100%;
-    height: 812px;
-    border: 2px solid #1B3b5b;
-    border-right: none;
-    border-radius: 20px 0 0 20px;
-    background-color: rgba(255, 255, 255, 0.6);
-    background-image: url('@/assets/hero.jpg');
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: cover;
-    box-shadow: 0 15px 35px rgba(27, 59, 91, 0.08);
-    transition: transform 0.4s ease, border-color 0.4s ease;
-
-    &:hover {
-        border-color: #2E8B57;
-    }
-}
-
 </style>

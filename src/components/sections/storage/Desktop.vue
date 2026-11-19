@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import Card from '../small/Card/Card.vue'
-import CardContent from '../small/Card/Content.vue'
+import Card from '@/components/cards/Big.vue'
+import CardContent from '@/components/SubContent.vue'
 
 const isVisible = ref(false)
 const sectionRef = ref(null)
@@ -9,11 +9,10 @@ const sectionRef = ref(null)
 const scrollProgressPhase1 = ref(0)
 const scrollProgressPhase2 = ref(0)
 const scrollProgressPhase3 = ref(0)
-const rawPhase3Scroll = ref(0)
 let observer = null
 
-const getIconUrl = (name) => new URL(`../assets/icon/${name}.png`, import.meta.url).href
-const getHeaderUrl = (folder, filename) => new URL(`../assets/storage/${folder}/${filename}.jpg`, import.meta.url).href
+const getIconUrl = (name) => new URL(`../../assets/icon/${name}.png`, import.meta.url).href
+const getHeaderUrl = (folder, filename) => new URL(`../../assets/storage/${folder}/${filename}.jpg`, import.meta.url).href
 
 const storageTypes = [
   {
@@ -75,8 +74,7 @@ const storageTypes = [
 ]
 
 const currentActiveIndex = computed(() => {
-  const scrollPerCard = 400
-  const index = Math.floor(rawPhase3Scroll.value / scrollPerCard)
+  const index = Math.round(scrollProgressPhase3.value)
   return Math.min(Math.max(index, 0), storageTypes.length - 1)
 })
 
@@ -99,8 +97,6 @@ const handleScroll = () => {
   scrollProgressPhase2.value = Math.min(Math.max(p2, 0), 1)
 
   const currentScrollPhase3 = currentScrollPhase2 - 300 - 400
-  rawPhase3Scroll.value = Math.max(currentScrollPhase3, 0)
-
   const distancePhase3 = 1000
   const p3 = (currentScrollPhase3 / distancePhase3) * (storageTypes.length - 1)
   scrollProgressPhase3.value = Math.min(Math.max(p3, 0), storageTypes.length - 1)
@@ -108,6 +104,7 @@ const handleScroll = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
+  handleScroll()
 
   observer = new IntersectionObserver(
     ([entry]) => {
@@ -200,12 +197,8 @@ const getCardStyle = (index) => {
   position: relative;
   margin-bottom: 720px;
 
-  #header-img-top {
-    top: 0;
-  }
-
   #header-img-bottom {
-    bottom: -216px;
+    bottom: -11dvh;
   }
 }
 
@@ -213,7 +206,7 @@ const getCardStyle = (index) => {
   position: absolute;
   width: 100%;
   height: 320px;
-  border: 2px solid #1B3b5b;
+  border: 1px solid #1B3b5b;
   border-radius: 20px;
   background-size: cover;
   background-position: center;
@@ -223,22 +216,21 @@ const getCardStyle = (index) => {
 
 #card-content {
   position: absolute;
-  top: 460px;
+  top: 38dvh;
   width: 50%;
   right: 12.5%;
 }
 
 .sticky-wrapper {
   position: sticky;
-  top: 112px;
+  top: 10dvh;
   transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  padding: 2rem;
   border-radius: 24px;
 }
 
 .section-header {
   text-align: center;
-  margin-bottom: 124px;
+  padding: 1dvh 0 2dvh 0;
 
   h2 {
     font-size: var(--font-size-3xl);
@@ -277,6 +269,7 @@ const getCardStyle = (index) => {
   opacity: 0;
   transform: translateX(50px);
 }
+
 
 @media (max-width: 800px) {
   .cards-grid {

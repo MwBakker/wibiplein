@@ -1,5 +1,6 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import SectionWidget from '@/components/cards/Big.vue'
 
 const form = reactive({
   name: '',
@@ -40,9 +41,8 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <section id="contact" class="container-tile">
-    <h2>Neem contact op</h2>
-    <p>Heb je een vraag over stalling of statiegeld? Vul het formulier in en we reageren snel!</p>
+  <SectionWidget id="contact" title="Neem contact op"
+    description="Heb je een vraag over stalling of statiegeld? Vul het formulier in en we reageren snel!">
     <div v-if="isSubmitted" class="success-message">
       Bedankt voor je bericht! We nemen snel contact met je op.
     </div>
@@ -82,11 +82,10 @@ const handleSubmit = async () => {
         {{ isLoading ? 'Bezig met verzenden...' : 'Verstuur bericht' }}
       </button>
     </form>
-  </section>
+  </SectionWidget>
 </template>
 
 <style scoped lang="scss">
-
 .contact-form {
   display: flex;
   flex-direction: column;
@@ -171,7 +170,7 @@ const handleSubmit = async () => {
 }
 
 @media (max-width: 768px) {
-  .contact-card {
+  #contact {
     width: 100%;
   }
 }

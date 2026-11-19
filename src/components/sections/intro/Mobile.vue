@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import IntroBar from './IntroBar.vue'
-import HeroImg from '../small/HeroImg.vue'
+import IntroBar from '@/components/sections/intro/IntroBar.vue'
+import HeroImg from '@/components/HeroImg.vue'
 
 const words = "Professionele stalling & slimme statiegeldservice op één plek".split(" ")
 const visibleCount = ref(0)

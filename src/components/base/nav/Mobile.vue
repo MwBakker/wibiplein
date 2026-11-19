@@ -46,6 +46,7 @@ onUnmounted(() => {
             <ul>
                 <li><a href="#storage" @click="closeMenu">Stalling</a></li>
                 <li><a href="#deposit" @click="closeMenu">Statiegeld</a></li>
+                <li><a href="#packages" @click="closeMenu">Mondial pakketpunt</a></li>
                 <li><a href="#contact" @click="closeMenu">Contact</a></li>
                 <li><a href="#about" @click="closeMenu">Over ons</a></li>
             </ul>

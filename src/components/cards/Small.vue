@@ -57,7 +57,6 @@ defineProps({
   }
 
   .icon-header {
-    width: 100%;
     height: 90px;
     display: flex;
     align-items: center;

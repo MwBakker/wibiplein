@@ -1,8 +1,8 @@
 <script setup>
-import Card from '@/components/small/Card/Card.vue';
+import Card from '@/components/cards/Small.vue';
 
 const getIconUrl = (name) => {
-  return new URL(`../../assets/icon/${name}.png`, import.meta.url).href
+  return new URL(`../../../assets/icon/${name}.png`, import.meta.url).href
 }
 
 const services = [
@@ -15,6 +15,10 @@ const services = [
     id: 'statiegeld',
     title: 'Statiegeld',
     icon: getIconUrl('glass-bin'),
+  }, {
+    id: 'pakketpunt',
+    title: 'Pakketpunt',
+    icon: getIconUrl('package'),
   }
 ]
 </script>
@@ -44,15 +48,7 @@ const services = [
 }
 
 #services-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2dvh;
-}
-
-@media (max-width: 768px) {
-  #services-grid {
-    display: flex;
-    gap: 1.5dvh;
-  }
+  display: flex;
+  gap: 1.5dvh;
 }
 </style>
