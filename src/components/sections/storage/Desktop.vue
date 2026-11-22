@@ -6,13 +6,14 @@ import CardContent from '@/components/SubContent.vue'
 const isVisible = ref(false)
 const sectionRef = ref(null)
 
-const scrollProgressPhase1 = ref(0)
-const scrollProgressPhase2 = ref(0)
-const scrollProgressPhase3 = ref(0)
+const p1 = ref(0)
+const p2 = ref(0)
+const p3 = ref(0)
+
 let observer = null
 
-const getIconUrl = (name) => new URL(`../../assets/icon/${name}.png`, import.meta.url).href
-const getHeaderUrl = (folder, filename) => new URL(`../../assets/storage/${folder}/${filename}.jpg`, import.meta.url).href
+const getIconUrl = (name) => new URL(`../../../assets/icon/${name}.png`, import.meta.url).href
+const getHeaderUrl = (folder, filename) => new URL(`../../../assets/storage/${folder}/${filename}.jpg`, import.meta.url).href
 
 const storageTypes = [
   {
@@ -73,38 +74,49 @@ const storageTypes = [
   }
 ]
 
-const currentActiveIndex = computed(() => {
-  const index = Math.round(scrollProgressPhase3.value)
-  return Math.min(Math.max(index, 0), storageTypes.length - 1)
-})
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 
-const currentStorageType = computed(() => {
-  return storageTypes[currentActiveIndex.value] || storageTypes[0]
-})
+const activeIndex = computed(() => clamp(Math.round(p3.value), 0, storageTypes.length - 1))
+const currentStorageType = computed(() => storageTypes[activeIndex.value])
+const showHeaderImages = computed(() => p2.value === 1)
 
 const handleScroll = () => {
   if (!sectionRef.value) return
 
   const rect = sectionRef.value.getBoundingClientRect()
   const windowHeight = window.innerHeight
-  const currentScroll = windowHeight - rect.top - (windowHeight * 0.3) - 850
+  const scrollOffset = windowHeight - rect.top - (windowHeight * 0.3) - 850
 
-  const p1 = currentScroll / 350
-  scrollProgressPhase1.value = Math.min(Math.max(p1, 0), 1)
+  p1.value = clamp(scrollOffset / 350, 0, 1)
+  p2.value = clamp((scrollOffset - 350) / 300, 0, 1)
+  p3.value = clamp(
+    ((scrollOffset - 1350) / 1000) * (storageTypes.length - 1),
+    0,
+    storageTypes.length - 1
+  )
+}
 
-  const currentScrollPhase2 = currentScroll - 350
-  const p2 = currentScrollPhase2 / 300
-  scrollProgressPhase2.value = Math.min(Math.max(p2, 0), 1)
+const getCardStyle = (index) => {
+  if (!isVisible.value) return {}
 
-  const currentScrollPhase3 = currentScrollPhase2 - 300 - 400
-  const distancePhase3 = 1000
-  const p3 = (currentScrollPhase3 / distancePhase3) * (storageTypes.length - 1)
-  scrollProgressPhase3.value = Math.min(Math.max(p3, 0), storageTypes.length - 1)
+  const moveX = (index % 2 === 0 ? 1 : -1) * p1.value * 57.5
+  const moveY = (index < 2 ? 1 : -1) * p1.value * 57.5
+  const shiftLeft = p2.value * -25
+  const slideOutX = p2.value === 1 && p3.value > index
+    ? clamp(p3.value - index, 0, 1) * -100
+    : 0
+
+  return {
+    transitionDelay: p1.value === 0 ? `${index * 0.12}s` : '0s',
+    transform: `translate(calc(${moveX}% + ${shiftLeft}vw + ${slideOutX}vw), ${moveY}%)`,
+    zIndex: storageTypes.length - index,
+    backgroundColor: `rgba(255, 255, 255, ${0.75 + p1.value * 0.25})`
+  }
 }
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll, { passive: true })
   handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
 
   observer = new IntersectionObserver(
     ([entry]) => {
@@ -118,48 +130,17 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
-  if (observer) observer.disconnect()
+  observer?.disconnect()
 })
-
-const getCardTransform = (index) => {
-  if (!isVisible.value) return ''
-
-  const p1 = scrollProgressPhase1.value
-  const p2 = scrollProgressPhase2.value
-  const p3 = scrollProgressPhase3.value
-
-  const moveX = (index % 2 === 0 ? 1 : -1) * p1 * 57.5
-  const moveY = (index < 2 ? 1 : -1) * p1 * 57.5
-  const shiftLeft = p2 * -25
-
-  let slideOutX = 0
-  if (p2 === 1 && p3 > index) {
-    const slideProgress = p3 - index
-    slideOutX = Math.min(slideProgress, 1) * -100
-  }
-
-  return `translate(calc(${moveX}% + ${shiftLeft}vw + ${slideOutX}vw), ${moveY}%)`
-}
-
-const getCardStyle = (index) => {
-  const p1 = scrollProgressPhase1.value
-  return {
-    transitionDelay: isVisible.value && p1 === 0 ? `${index * 0.12}s` : '0s',
-    transform: getCardTransform(index),
-    zIndex: storageTypes.length - index,
-    backgroundColor: `rgba(255, 255, 255, ${0.75 + (p1 * 0.25)})`
-  }
-}
 </script>
 
 <template>
   <section ref="sectionRef" id="storage">
     <div class="sticky-wrapper">
-      <TransitionGroup name="fly-left">
-        <div v-if="scrollProgressPhase2 === 1" class="header-img" id="header-img-top"
-          :style="{ backgroundImage: `url(${currentStorageType.headerImgTop})` }">
-        </div>
-      </TransitionGroup>
+      <Transition name="fly-left">
+        <div v-if="showHeaderImages" id="header-img-top" class="header-img"
+          :style="{ backgroundImage: `url(${currentStorageType.headerImgTop})` }" />
+      </Transition>
 
       <div class="content-container">
         <div class="section-header">
@@ -168,46 +149,49 @@ const getCardStyle = (index) => {
         </div>
 
         <TransitionGroup name="fly-up" tag="div" class="cards-grid">
-          <Card v-if="isVisible" v-for="(item, index) in storageTypes" :key="item.id" :title="item.title"
+          <Card v-for="(item, index) in storageTypes" v-show="isVisible" :key="item.id" :title="item.title"
             :description="item.description" :features="item.features" :icon-src="item.icon"
             :style="getCardStyle(index)" />
         </TransitionGroup>
 
         <Transition name="fade" mode="out-in">
-          <CardContent v-if="isVisible && scrollProgressPhase2 > 0" :key="currentStorageType.id"
-            :title="currentStorageType.title" :description="currentStorageType.longDescription" id="card-content" />
+          <CardContent v-if="isVisible && p2 > 0" :key="currentStorageType.id" id="card-content"
+            :title="currentStorageType.title" :description="currentStorageType.longDescription" />
         </Transition>
       </div>
 
-      <TransitionGroup name="fly-right">
-        <div v-if="scrollProgressPhase2 === 1" class="header-img" id="header-img-bottom"
-          :style="{ backgroundImage: `url(${currentStorageType.headerImgBottom})` }">
-        </div>
-      </TransitionGroup>
+      <Transition name="fly-right">
+        <div v-if="showHeaderImages" id="header-img-bottom" class="header-img"
+          :style="{ backgroundImage: `url(${currentStorageType.headerImgBottom})` }" />
+      </Transition>
     </div>
   </section>
 </template>
 
 <style scoped lang="scss">
 #storage {
-  width: 100%;
-  margin: 3rem 0;
-  padding: 0;
-  height: 4000px;
   position: relative;
-  margin-bottom: 720px;
+  width: 100%;
+  height: 4000px;
+  margin: 3rem 0 720px;
+  padding: 0;
 
   #header-img-bottom {
-    bottom: -11dvh;
+    top: 58dvh;
   }
+}
+
+.sticky-wrapper {
+  position: sticky;
+  top: 10dvh;
 }
 
 .header-img {
   position: absolute;
   width: 100%;
-  height: 320px;
+  height: 28dvh;
   border: 1px solid #1B3b5b;
-  border-radius: 20px;
+  border-radius: 8px;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -216,21 +200,14 @@ const getCardStyle = (index) => {
 
 #card-content {
   position: absolute;
-  top: 38dvh;
-  width: 50%;
+  top: 35.5dvh;
   right: 12.5%;
-}
-
-.sticky-wrapper {
-  position: sticky;
-  top: 10dvh;
-  transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  border-radius: 24px;
+  width: 50%;
 }
 
 .section-header {
   text-align: center;
-  padding: 1dvh 0 2dvh 0;
+  padding-top: 9dvh;
 
   h2 {
     font-size: var(--font-size-3xl);
@@ -249,6 +226,7 @@ const getCardStyle = (index) => {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 48px;
+  margin-top: 6dvh;
 }
 
 .fly-left-enter-active,
@@ -269,7 +247,6 @@ const getCardStyle = (index) => {
   opacity: 0;
   transform: translateX(50px);
 }
-
 
 @media (max-width: 800px) {
   .cards-grid {

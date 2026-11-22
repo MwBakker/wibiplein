@@ -51,4 +51,18 @@ const services = [
   display: flex;
   gap: 1.5dvh;
 }
+
+@media (max-width: 768px) {
+  #services {
+    padding: 0;
+  }
+
+  .card-intro {
+    width: 32.25%;
+  }
+
+  h3 {
+    font-size: 12px;
+  }
+}
 </style>

@@ -91,6 +91,6 @@ onUnmounted(() => {
 }
 
 .intro-bar-delayed.fade-up-enter-active {
-    transition-delay: 2.8s;
+    transition-delay: 0s;
 }
 </style>

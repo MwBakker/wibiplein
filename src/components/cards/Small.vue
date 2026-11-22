@@ -113,6 +113,10 @@ defineProps({
     .icon-header {
       height: 64px;
     }
+
+    h3 {
+      font-size: 1.1rem;
+    }
   }
 }
 </style>
