@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@unhead/vue": "^3.4.3",
     "pinia": "^4.0.2",
     "vue": "rc",
     "vue-router": "^5.2.0"

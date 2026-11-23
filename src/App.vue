@@ -1,5 +1,6 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import { useSeoMeta, useHead } from '@unhead/vue';
 import NavBarDesktop from '@/components/base/nav/Desktop.vue';
 import NavBarMobile from '@/components/base/nav/Mobile.vue';
 import IntroDesktop from '@/components/sections/intro/Desktop.vue';
@@ -11,6 +12,26 @@ import ContactForm from '@/components/sections/ContactForm.vue';
 import Footer from '@/components/base/Footer.vue';
 import About from '@/components/sections/About.vue';
 import PackageDepot from './components/sections/PackageDepot.vue';
+import logoUrl from '@/assets/logo.png'
+
+useSeoMeta({
+  titleTemplate: '%s | Wibiplein',
+  title: 'Opslag, Pakketpunt & Meer',
+  description:
+    'Alles over Wibiplein op één overzichtelijke pagina: opslag, pakketpunt, informatie en contact.',
+  ogSiteName: 'Wibiplein',
+  ogType: 'website'
+})
+
+useHead({
+  htmlAttrs: {
+    lang: 'nl'
+  },
+  link: [
+    { rel: 'icon', type: 'image/png', href: logoUrl },
+    { rel: 'apple-touch-icon', href: logoUrl }
+  ]
+})
 
 const windowWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1200);
 const isMobile = computed(() => windowWidth.value < 768);
@@ -19,7 +40,6 @@ const handleResize = () => {
   windowWidth.value = window.innerWidth;
 };
 
-// Houdt per sectie bij of deze al in beeld is geweest
 const visible = reactive({
   storage: false,
   deposit: false,
@@ -63,39 +83,34 @@ onUnmounted(() => {
 
 <template>
   <component :is="isMobile ? NavBarMobile : NavBarDesktop" />
-  <div id="content">
+  <main id="content">
     <component :is="isMobile ? IntroMobile : IntroDesktop" />
 
-    <div :ref="(el) => (sectionRefs[0] = el)" data-section="storage" class="section-trigger">
-      <Transition name="fade-up">
-        <component v-if="visible.storage" :is="isMobile ? StorageMobile : StorageDesktop" id="storage" />
-      </Transition>
+    <div :ref="(el) => (sectionRefs[0] = el)" data-section="storage" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.storage }">
+      <component :is="isMobile ? StorageMobile : StorageDesktop" id="storage" />
     </div>
 
-    <div :ref="(el) => (sectionRefs[1] = el)" data-section="deposit" class="section-trigger">
-      <Transition name="fade-up">
-        <Deposits v-if="visible.deposit" id="deposit" />
-      </Transition>
+    <div :ref="(el) => (sectionRefs[1] = el)" data-section="deposit" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.deposit }">
+      <Deposits id="deposit" />
     </div>
 
-    <div :ref="(el) => (sectionRefs[2] = el)" data-section="package" class="section-trigger">
-      <Transition name="fade-up">
-        <PackageDepot v-if="visible.package" id="package" />
-      </Transition>
+    <div :ref="(el) => (sectionRefs[2] = el)" data-section="package" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.package }">
+      <PackageDepot id="package" />
     </div>
 
-    <div :ref="(el) => (sectionRefs[3] = el)" data-section="about" class="section-trigger">
-      <Transition name="fade-up">
-        <About v-if="visible.about" id="about" />
-      </Transition>
+    <div :ref="(el) => (sectionRefs[3] = el)" data-section="about" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.about }">
+      <About id="about" />
     </div>
 
-    <div :ref="(el) => (sectionRefs[4] = el)" data-section="contact" class="section-trigger">
-      <Transition name="fade-up">
-        <ContactForm v-if="visible.contact" />
-      </Transition>
+    <div :ref="(el) => (sectionRefs[4] = el)" data-section="contact" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.contact }">
+      <ContactForm id="contact" />
     </div>
-  </div>
+  </main>
   <Footer id="footer" />
 </template>
 
@@ -113,6 +128,17 @@ onUnmounted(() => {
   min-height: 120px;
 }
 
+.reveal-section {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 #storage,
 #deposit,
 #package,
@@ -123,20 +149,6 @@ onUnmounted(() => {
 
 #storage {
   margin-bottom: 40dvh;
-}
-
-.fade-up-enter-active {
-  transition: all 0.8s ease-out;
-}
-
-.fade-up-enter-from {
-  opacity: 0;
-  transform: translateY(40px);
-}
-
-.fade-up-enter-to {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 @media (max-width: 768px) {
