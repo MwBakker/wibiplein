@@ -2,7 +2,6 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import HeroImg from '@/components/HeroImg.vue'
 import SectionWidget from '@/components/cards/Big.vue'
-import statiegeldImg from '@/assets/deposits/deposits.png'
 
 const props = defineProps({
   badge: { type: String, default: 'Statiegeld Service' },
@@ -24,12 +23,14 @@ const props = defineProps({
 
 const scrollTrackRef = ref(null)
 const visibleCount = ref(0)
+let rafId = null
 
-const handleScroll = () => {
+const updateScroll = () => {
+  rafId = null
   if (!scrollTrackRef.value) return
 
-  const { top } = scrollTrackRef.value.getBoundingClientRect()
-  const totalScrollable = scrollTrackRef.value.offsetHeight - window.innerHeight
+  const rect = scrollTrackRef.value.getBoundingClientRect()
+  const totalScrollable = rect.height - window.innerHeight
   const total = props.features.length
 
   if (totalScrollable <= 0) {
@@ -37,23 +38,38 @@ const handleScroll = () => {
     return
   }
 
-  const progress = Math.min(1, Math.max(0, -top / totalScrollable))
-  visibleCount.value = Math.min(total, Math.floor(progress * (total + 0.5)))
+  const progress = Math.min(1, Math.max(0, -rect.top / totalScrollable))
+
+  if (progress < 0.05) {
+    visibleCount.value = 0
+  } else if (total <= 1) {
+    visibleCount.value = total
+  } else {
+    const step = 0.60 / (total - 1)
+    visibleCount.value = Math.min(total, 1 + Math.floor((progress - 0.05) / step))
+  }
+}
+
+const handleScroll = () => {
+  if (!rafId) rafId = requestAnimationFrame(updateScroll)
 }
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
-  handleScroll()
+  updateScroll()
 })
 
-onUnmounted(() => window.removeEventListener('scroll', handleScroll))
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+  if (rafId) cancelAnimationFrame(rafId)
+})
 </script>
 
 <template>
   <div ref="scrollTrackRef" class="scroll-track">
     <div class="sticky-center">
       <SectionWidget id="deposits" :badge="badge" :title="title" :description="description">
-        <HeroImg class="deposit-hero" height="clamp(150px, 22dvh, 260px)" :image="statiegeldImg" />
+        <HeroImg class="deposit-hero" height="clamp(150px, 22vh, 260px)" image="/assets/deposits/deposits.png" />
         <div class="sub-container-tile">
           <h3>Hoe werkt de automaat?</h3>
           <ul v-if="features.length" class="feature-list">
@@ -72,12 +88,14 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
 .scroll-track {
   min-height: 220vh;
   position: relative;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .sticky-center {
   position: sticky;
   top: 0;
-  min-height: 100dvh;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,9 +126,9 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
     gap: 0.6rem;
 
     opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(16px);
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 
     &.is-visible {
       opacity: 1;

@@ -86,6 +86,13 @@ const handleSubmit = async () => {
 </template>
 
 <style scoped lang="scss">
+#contact {
+  margin: 0 auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: 100px;
+}
+
 .contact-form {
   display: flex;
   flex-direction: column;

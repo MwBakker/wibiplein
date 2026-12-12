@@ -1,0 +1,2916 @@
+﻿
+================================================================================
+BESTAND: index.html
+================================================================================
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wibiplein</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+
+
+
+================================================================================
+BESTAND: jsconfig.json
+================================================================================
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}
+
+
+
+
+================================================================================
+BESTAND: package.json
+================================================================================
+{
+  "name": "wibiplein",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@unhead/vue": "^3.4.3",
+    "pinia": "^4.0.2",
+    "vue": "rc",
+    "vue-router": "^5.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.8",
+    "sass-embedded": "^1.104.1",
+    "vite": "^8.1.5",
+    "vite-plugin-vue-devtools": "^8.1.5"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  },
+  "overrides": {
+    "vue": "rc",
+    "@vue/compiler-core": "rc",
+    "@vue/compiler-dom": "rc",
+    "@vue/compiler-sfc": "rc",
+    "@vue/compiler-ssr": "rc",
+    "@vue/compiler-vapor": "rc",
+    "@vue/reactivity": "rc",
+    "@vue/runtime-core": "rc",
+    "@vue/runtime-dom": "rc",
+    "@vue/runtime-vapor": "rc",
+    "@vue/server-renderer": "rc",
+    "@vue/shared": "rc",
+    "@vue/compat": "rc"
+  }
+}
+
+
+
+
+================================================================================
+BESTAND: README.md
+================================================================================
+# wibiplein
+
+This template should help get you started developing with Vue 3 in Vite.
+
+## Recommended IDE Setup
+
+[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+
+## Recommended Browser Setup
+
+- Chromium-based browsers (Chrome, Edge, Brave, etc.):
+  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
+  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
+- Firefox:
+  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
+  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+
+## Customize configuration
+
+See [Vite Configuration Reference](https://vite.dev/config/).
+
+## Project Setup
+
+```sh
+npm install
+```
+
+### Compile and Hot-Reload for Development
+
+```sh
+npm run dev
+```
+
+### Compile and Minify for Production
+
+```sh
+npm run build
+```
+
+
+
+
+================================================================================
+BESTAND: vite.config.js
+================================================================================
+import { fileURLToPath, URL } from 'node:url'
+
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    vue(),
+    vueDevTools(),
+  ],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+})
+
+
+
+
+================================================================================
+BESTAND: src\App.vue
+================================================================================
+<script setup>
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import { useSeoMeta, useHead } from '@unhead/vue';
+import NavBarDesktop from '@/components/base/nav/Desktop.vue';
+import NavBarMobile from '@/components/base/nav/Mobile.vue';
+import IntroDesktop from '@/components/sections/intro/Desktop.vue';
+import IntroMobile from '@/components/sections/intro/Mobile.vue';
+import StorageDesktop from '@/components/sections/storage/Desktop.vue';
+import StorageMobile from '@/components/sections/storage/Mobile.vue';
+import Deposits from '@/components/sections/Deposits.vue';
+import ContactForm from '@/components/sections/ContactForm.vue';
+import Footer from '@/components/base/Footer.vue';
+import About from '@/components/sections/About.vue';
+import PackageDepot from './components/sections/PackageDepot.vue';
+
+useSeoMeta({
+  titleTemplate: '%s | Wibiplein',
+  title: 'Opslag, Pakketpunt & Meer',
+  description:
+    'Alles over Wibiplein op één overzichtelijke pagina: opslag, pakketpunt, informatie en contact.',
+  ogSiteName: 'Wibiplein',
+  ogType: 'website'
+})
+
+useHead({
+  htmlAttrs: {
+    lang: 'nl'
+  },
+  link: [
+    { rel: 'icon', type: 'image/png', href: '/assets/logo.png' },
+    { rel: 'apple-touch-icon', href: '/assets/logo.png' }
+  ]
+})
+
+const windowWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1200);
+const isMobile = computed(() => windowWidth.value < 768);
+
+const handleResize = () => {
+  windowWidth.value = window.innerWidth;
+};
+
+const visible = reactive({
+  storage: false,
+  deposit: false,
+  package: false,
+  about: false,
+  contact: false
+});
+
+const sectionRefs = ref([]);
+let observer = null;
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize, { passive: true });
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const key = entry.target.dataset.section;
+          if (key) visible[key] = true;
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0,
+      rootMargin: '0px 0px -80px 0px'
+    }
+  );
+
+  sectionRefs.value.forEach((el) => {
+    if (el) observer.observe(el);
+  });
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize);
+  if (observer) observer.disconnect();
+});
+</script>
+
+<template>
+  <component :is="isMobile ? NavBarMobile : NavBarDesktop" />
+  <main id="content">
+    <component :is="isMobile ? IntroMobile : IntroDesktop" />
+
+    <div :ref="(el) => (sectionRefs[0] = el)" data-section="storage" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.storage }">
+      <component :is="isMobile ? StorageMobile : StorageDesktop" />
+    </div>
+
+    <div :ref="(el) => (sectionRefs[1] = el)" data-section="deposit" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.deposit }">
+      <Deposits />
+    </div>
+
+    <div :ref="(el) => (sectionRefs[2] = el)" data-section="package" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.package }">
+      <PackageDepot />
+    </div>
+
+    <div :ref="(el) => (sectionRefs[3] = el)" data-section="about" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.about }">
+      <About />
+    </div>
+
+    <div :ref="(el) => (sectionRefs[4] = el)" data-section="contact" class="section-trigger reveal-section"
+      :class="{ 'is-visible': visible.contact }">
+      <ContactForm />
+    </div>
+  </main>
+  <Footer id="footer" />
+</template>
+
+<style scoped lang="scss">
+@use '@/assets/transitions.scss';
+
+#content {
+  max-width: 1280px;
+  margin: 0 auto;
+  position: relative;
+  padding: 176px 0 0 24px;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.section-trigger {
+  margin: 0 auto 8rem;
+
+  &:last-child {
+    margin-bottom: 6rem;
+  }
+}
+
+@media (max-width: 768px) {
+  #content {
+    padding: 16dvh 0 0 0;
+    margin: 0 24px;
+  }
+
+  .section-trigger {
+    margin-bottom: 5rem;
+    /* 80px tussen secties op mobiel */
+
+    &:last-child {
+      margin-bottom: 4rem;
+      /* 64px vóór de footer */
+    }
+  }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\main.js
+================================================================================
+import './assets/main.scss'
+
+import { createApp } from 'vue'
+import { createHead } from '@unhead/vue/client'
+import App from './App.vue'
+
+const app = createApp(App)
+app.use(createHead())
+app.mount('#app')
+
+
+
+================================================================================
+BESTAND: src\assets\base.scss
+================================================================================
+// ==========================================
+// TYPOGRAPHY & BASE CONFIGURATION
+// ==========================================
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --font-size-2xs: 0.6875rem; // ~11px op mobiel -> ~14px op 2K
+  --font-size-xs: 0.75rem;    // ~12px op mobiel -> ~15px op 2K
+  --font-size-sm: 0.875rem;   // ~14px op mobiel -> ~17.5px op 2K
+  --font-size-base: 1rem;     // ~16px op mobiel -> ~20px op 2K
+  --font-size-lg: 1.125rem;   // ~18px op mobiel -> ~22.5px op 2K
+  --font-size-xl: 1.35rem;    // ~21.6px op mobiel -> ~27px op 2K
+  --font-size-2xl: 1.65rem;   // ~26.4px op mobiel -> ~33px op 2K
+  --font-size-3xl: 2rem;      // ~32px op mobiel -> ~40px op 2K
+  --font-size-4xl: 2.5rem;    // ~40px op mobiel -> ~50px op 2K
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --line-height-tight: 1.25;
+  --line-height-base: 1.6;
+  --line-height-loose: 1.8;
+}
+
+html {
+  font-size: clamp(15px, 0.85rem + 0.35vw, 20px);
+  box-sizing: border-box;
+  background: transparent;
+  scroll-snap-type: y proximity;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0 auto;
+  font-family: var(--font-primary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+&::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/assets/background.svg");
+    background-repeat: repeat;
+    background-position: center;
+    background-size: 40vh;
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: #0f172a;
+  margin-top: 0;
+  margin-bottom: 0.75em;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-size: var(--font-size-4xl);
+}
+
+h2 {
+  font-size: var(--font-size-3xl);
+}
+
+h3 {
+  font-size: var(--font-size-2xl);
+}
+
+h4 {
+  font-size: var(--font-size-xl);
+}
+
+h5,
+h6 {
+  font-size: var(--font-size-lg);
+}
+
+label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: #1B3b5b;
+}
+
+.text-sm {
+  font-size: var(--font-size-sm);
+}
+
+.text-xs {
+  font-size: var(--font-size-xs);
+}
+
+.text-2xs {
+  font-size: var(--font-size-2xs);
+}
+
+.font-medium {
+  font-weight: var(--font-weight-medium);
+}
+
+.font-semibold {
+  font-weight: var(--font-weight-semibold);
+}
+
+.container-tile,
+.sub-container-tile {
+  border-radius: 8px;
+  box-shadow: 0 15px 35px rgba(27, 59, 91, 0.08);
+  border: 1.5px solid #1B3b5b;
+  padding: 3rem;
+  backdrop-filter: blur(10px);
+
+  h2 {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    color: #1B3b5b;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.sub-container-tile {
+  border: 1px solid #1b3b5b34;
+  background-color: #ffffff;
+
+  h3 {
+    font-size: var(--font-size-xl);
+    color: #1B3b5b;
+    margin-bottom: 1rem;
+  }
+}
+
+  @media (max-width: 768px) {
+    .container-tile,
+    .sub-container-tile {
+        padding: 1rem;
+    }
+  }
+
+
+
+================================================================================
+BESTAND: src\assets\main.scss
+================================================================================
+@use 'base';
+
+#app {
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a,
+.green {
+  text-decoration: none;
+  color: hsla(160, 100%, 37%, 1);
+  transition: 0.4s;
+  padding: 3px;
+}
+
+@media (hover: hover) {
+  a:hover {
+    background-color: hsla(160, 100%, 37%, 0.2);
+  }
+}
+
+
+
+================================================================================
+BESTAND: src\assets\transitions.scss
+================================================================================
+.fade-up-enter-active,
+.fade-up-leave-active {
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.fade-up-enter-from,
+.fade-up-leave-to {
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.fade-down-enter-active,
+.fade-down-leave-active {
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.fade-down-enter-from,
+.fade-down-leave-to {
+    opacity: 0;
+    transform: translateY(-30px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.fade-enter-from {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.fade-leave-to {
+    opacity: 0;
+    transform: translateY(-12px);
+}
+
+.fly-up-enter-from {
+    opacity: 0;
+    transform: translateY(60px);
+}
+
+.fly-up-enter-active {
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fly-up-enter-to {
+    opacity: 1;
+}
+
+.fly-left-enter-active,
+.fly-left-leave-active,
+.fly-right-enter-active,
+.fly-right-leave-active {
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fly-left-enter-from,
+.fly-left-leave-to {
+    opacity: 0;
+    transform: translateX(-50px);
+}
+
+.fly-right-enter-from,
+.fly-right-leave-to {
+    opacity: 0;
+    transform: translateX(50px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.4s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+.slide-left-enter-from,
+.slide-right-enter-from {
+    opacity: 0;
+}
+
+.slide-left-enter-from {
+    transform: translateX(-40px);
+}
+
+.slide-right-enter-from {
+    transform: translateX(40px);
+}
+
+.slide-left-enter-active,
+.slide-right-enter-active {
+    transition: all 2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slide-left-enter-to,
+.slide-right-enter-to {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+
+
+================================================================================
+BESTAND: src\components\HeroImg.vue
+================================================================================
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
+defineProps({
+    height: { type: String, default: '19dvh' },
+    image: { type: String, default: '' },
+    show: { type: Boolean, default: true }
+})
+
+const heroRef = ref(null)
+const isInView = ref(false)
+let observer = null
+
+onMounted(() => {
+    observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting) {
+                isInView.value = true
+                observer.disconnect()
+            }
+        },
+        { rootMargin: '0px 0px -15% 0px', threshold: 0.2 }
+    )
+    if (heroRef.value) observer.observe(heroRef.value)
+})
+
+onUnmounted(() => observer?.disconnect())
+</script>
+
+<template>
+    <div ref="heroRef" class="hero-wrapper" :style="{ height }">
+        <div v-if="show && isInView" class="hero-frame">
+            <div class="hero-reveal">
+                <div class="hero-image" :style="{ backgroundImage: `url('${image || '/assets/hero.jpg'}')` }" />
+            </div>
+        </div>
+    </div>
+</template>
+
+<style scoped lang="scss">
+.hero-wrapper {
+    width: 100%;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.hero-frame {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(27, 59, 91, 0.08);
+    animation: fadeInHero 0.35s ease forwards;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid #1B3b5b;
+        border-radius: 8px;
+        pointer-events: none;
+        animation: drawBorder 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+}
+
+.hero-reveal {
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+    animation: revealImage 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+}
+
+.hero-image {
+    width: 100%;
+    height: 100%;
+    background: center / cover no-repeat;
+    transform: scaleX(1.5);
+    animation: scaleImage 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+}
+
+@keyframes fadeInHero {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes drawBorder {
+    0% {
+        opacity: 0;
+        clip-path: inset(0 100% 100% 0);
+    }
+
+    30% {
+        opacity: 0.4;
+    }
+
+    100% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes revealImage {
+    to {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+
+@keyframes scaleImage {
+    to {
+        transform: scaleX(1);
+    }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\SubContent.vue
+================================================================================
+<script setup>
+defineProps({
+    title: {
+        type: String,
+        required: true
+    },
+    description: {
+        type: String,
+        required: true
+    },
+    features: {
+        type: Array,
+        default: () => []
+    },
+})
+</script>
+
+<template>
+    <div class="card-content">
+        <h3>{{ title }}</h3>
+        <p class="description">{{ description }}</p>
+        <ul v-if="features.length" class="feature-list">
+            <li v-for="(feature, index) in features" :key="index">
+                <span class="bullet">•</span> {{ feature }}
+            </li>
+        </ul>
+    </div>
+</template>
+
+
+
+================================================================================
+BESTAND: src\components\base\Footer.vue
+================================================================================
+<template>
+    <footer id="footer">
+        <div class="footer-content">
+            <div class="admin-info">
+                <p>Adres: Monierweg 4a, 7741 KT Coevorden</p>
+                <p>KvK: 04051747</p>
+                <p>BTW: NL 8041 0310 0B01</p>
+                <p class="copyright">&copy; 2026 Wibi Plein.</p>
+            </div>
+            <div class="container-tile">
+                <iframe id="maps-frame" title="Google Maps Locatie Wibi Plein"
+                    src="https://maps.google.com/maps?q=Moniersweg%204a%2C%20Coevorden&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    width="100%" height="100%" style="border:0;" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </div>
+    </footer>
+</template>
+
+<style scoped lang="scss">
+#footer {
+    position: relative;
+    background-color: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .footer-content {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #1B3b5b;
+        font-weight: var(--font-weight-semibold);
+        gap: 32px;
+    }
+
+    .admin-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-left: 26%;
+        font-size: var(--font-size-base);
+        flex-shrink: 0;
+
+        .copyright {
+            font-weight: var(--font-weight-bold);
+        }
+    }
+}
+
+.container-tile {
+    width: 45%;
+    height: 560px;
+    padding: 0;
+}
+
+#maps-frame {
+    border-radius: 8px;
+}
+
+.container-tile {
+    border-right: none;
+}
+
+@media (max-width: 768px) {
+    #footer {
+        padding: 48px 24px 24px 24px;
+
+        .footer-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .admin-info {
+            padding-left: 8px;
+        }
+    }
+
+    .container-tile {
+        width: 100%;
+        height: 280px;
+        border-right: solid 2px #1B3b5b;
+        border-radius: 8px;
+        padding: 0;
+    }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\base\nav\Desktop.vue
+================================================================================
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
+const scrolled = ref(false)
+
+const handleScroll = () => {
+    scrolled.value = window.scrollY > 50
+}
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll)
+})
+</script>
+
+<template>
+    <header class="site-header" :class="{ 'scrolled': scrolled }">
+        <div id="nav-content">
+            <div id="logo-container">
+                <Transition name="fade">
+                    <img v-if="scrolled" id="logo" src="/assets/logo.png" alt="Wibi Plein Logo">
+                </Transition>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#storage">Stalling</a></li>
+                    <li><a href="#deposit">Statiegeld</a></li>
+                    <li><a href="#deposit">Mondial pakketpunt</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="#about">Over ons</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+</template>
+
+<style scoped lang="scss">
+@use '@/assets/transitions.scss';
+
+.site-header {
+    width: 100%;
+    height: 8dvh;
+    display: flex;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    align-items: center;
+    background-color: transparent;
+    transition: all 0.3s ease;
+    z-index: 5;
+    padding: 20px 40px;
+}
+
+.site-header.scrolled {
+    background-color: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 40%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 40%, rgba(0, 0, 0, 0) 100%);
+}
+
+#nav-content {
+    display: flex;
+    width: 1280px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#logo-container {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+}
+
+#logo {
+    height: 72px;
+    padding: 0 50%;
+    transition: height 0.3s ease;
+}
+
+.main-nav {
+    ul {
+        display: flex;
+        gap: 64px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    a {
+        text-decoration: none;
+        font-size: 24px;
+        color: #1B3b5b;
+        font-weight: 600;
+    }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\base\nav\Mobile.vue
+================================================================================
+<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+
+const scrolled = ref(false);
+const isMenuOpen = ref(false);
+
+const handleScroll = () => {
+    scrolled.value = window.scrollY > 50;
+};
+
+const toggleMenu = () => {
+    isMenuOpen.value = !isMenuOpen.value;
+};
+
+const closeMenu = () => {
+    isMenuOpen.value = false;
+};
+
+const headerHeight = computed(() => {
+    return isMenuOpen.value ? '42dvh' : '12dvh';
+});
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true });
+});
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll);
+});
+</script>
+
+<template>
+    <header class="site-header" :class="{ 'scrolled': scrolled, 'opened': isMenuOpen }"
+        :style="{ height: headerHeight }">
+        <div id="nav-content">
+            <a href="#" @click="closeMenu">
+                <img id="logo" src="/assets/logo.png" alt="Wibi Plein Logo">
+            </a>
+            <button class="hamburger" @click="toggleMenu" :class="{ 'active': isMenuOpen }" aria-label="Menu openen">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+        <nav class="main-nav" v-if="isMenuOpen">
+            <ul>
+                <li><a href="#storage" @click="closeMenu">Stalling</a></li>
+                <li><a href="#deposit" @click="closeMenu">Statiegeld</a></li>
+                <li><a href="#packages" @click="closeMenu">Mondial pakketpunt</a></li>
+                <li><a href="#contact" @click="closeMenu">Contact</a></li>
+                <li><a href="#about" @click="closeMenu">Over ons</a></li>
+            </ul>
+        </nav>
+    </header>
+</template>
+
+<style scoped lang="scss">
+.site-header {
+    width: 100%;
+    padding: 12px 24px;
+    position: fixed;
+    background-color: transparent;
+    transition: height 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    z-index: 100;
+    overflow: hidden;
+
+    &.scrolled,
+    &.opened {
+        background-color: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        z-index: -1;
+        -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 40%, rgba(0, 0, 0, 0) 100%);
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 40%, rgba(0, 0, 0, 0) 100%);
+    }
+}
+
+#nav-content {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    height: 46px;
+}
+
+#logo {
+    padding-top: 16px;
+    height: 72px;
+    width: auto;
+    object-fit: contain;
+}
+
+.hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 28px;
+    height: 20px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 102;
+
+    span {
+        width: 100%;
+        height: 3px;
+        background-color: #1B3b5b;
+        border-radius: 2px;
+        transition: all 0.3s ease-in-out;
+    }
+
+    &.active {
+        span:nth-child(1) {
+            transform: translateY(8.5px) rotate(45deg);
+        }
+
+        span:nth-child(2) {
+            opacity: 0;
+        }
+
+        span:nth-child(3) {
+            transform: translateY(-8.5px) rotate(-45deg);
+        }
+    }
+}
+
+.main-nav {
+    margin-top: 32px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    animation: fadeInDown 0.3s ease-out forwards;
+
+    ul {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    a {
+        text-decoration: none;
+        font-size: var(--font-size-xl);
+        color: #1B3b5b;
+        font-weight: var(--font-weight-semibold);
+        transition: color 0.2s ease;
+
+        &:hover {
+            color: #4a729e;
+        }
+    }
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\cards\Big.vue
+================================================================================
+<script setup>
+defineProps({
+    badge: {
+        type: String,
+        default: ''
+    },
+    title: {
+        type: String,
+        default: ''
+    },
+    description: {
+        type: String,
+        default: ''
+    }
+})
+</script>
+
+<template>
+    <section class="deposit-widget">
+        <div v-if="badge" class="badge">{{ badge }}</div>
+        <h2 v-if="title">{{ title }}</h2>
+        <p v-if="description">{{ description }}</p>
+        <slot />
+    </section>
+</template>
+
+<style scoped lang="scss">
+.deposit-widget {
+    max-width: 1100px;
+    background-color: #ffffff;
+    border: 1.5px solid rgba(46, 139, 87, 0.25);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 30px rgba(27, 59, 91, 0.08);
+}
+
+.badge {
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: #2E8B57;
+    background-color: rgba(46, 139, 87, 0.1);
+    padding: 0.3rem 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+h2 {
+    font-size: var(--font-size-3xl, 2rem);
+    font-weight: var(--font-weight-bold);
+    color: #1B3b5b;
+    line-height: 1.2;
+    margin: 0 0 0.75rem 0;
+}
+
+p {
+    font-size: var(--font-size-base);
+    color: #2d3748;
+    line-height: 1.6;
+    margin: 0 0 1.5rem 0;
+}
+
+@media (max-width: 768px) {
+    .deposit-widget {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\cards\Small.vue
+================================================================================
+<script setup>
+defineProps({
+  title: {
+    type: String,
+    required: true
+  },
+  description: {
+    type: String,
+    required: true
+  },
+  features: {
+    type: Array,
+    default: () => []
+  },
+  iconSrc: {
+    type: String,
+    required: true
+  },
+  centered: {
+    type: Boolean,
+    default: false
+  }
+})
+</script>
+
+<template>
+  <div class="card-widget" :class="{ 'card-widget--centered': centered }">
+    <div class="icon-header">
+      <img :src="iconSrc" :alt="title" class="card-icon" />
+    </div>
+    <h3 v-if="title">{{ title }}</h3>
+    <p v-if="description" class="description">{{ description }}</p>
+    <ul v-if="features && features.length" class="feature-list">
+      <li v-for="(feature, index) in features" :key="index">
+        <span class="bullet">•</span> {{ feature }}
+      </li>
+    </ul>
+  </div>
+</template>
+
+<style lang="scss">
+.card-widget {
+  background-color: rgba(255, 255, 255, 0.75);
+  border: 2px solid #1B3b5b;
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 8px 20px rgba(27, 59, 91, 0.05);
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: #2E8B57;
+    box-shadow: 0 12px 28px rgba(46, 139, 87, 0.12);
+  }
+
+  .icon-header {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 12px;
+
+    .card-icon {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  h3 {
+    color: #1B3b5b;
+    margin-bottom: 0.5rem;
+  }
+
+  .description {
+    margin-bottom: 1rem;
+  }
+
+  .feature-list {
+    list-style: none;
+    padding: 0;
+    margin: auto 0 0 0;
+
+    li {
+      color: #2d3748;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+
+    .bullet {
+      color: #2E8B57;
+    }
+  }
+
+  &--centered {
+    text-align: center;
+
+    .icon-header {
+      justify-content: center;
+    }
+
+    .feature-list li {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .icon-header {
+      height: 64px;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+    }
+  }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\About.vue
+================================================================================
+<script setup>
+import { computed } from 'vue'
+import HeroImg from '@/components/HeroImg.vue'
+import SectionWidget from '@/components/cards/Big.vue'
+
+const props = defineProps({
+  badge: {
+    type: String,
+    default: 'Over ons'
+  },
+  title: {
+    type: String,
+    default: 'De personen achter Wibiplein'
+  },
+  description: {
+    type: String,
+    default: `Wij zijn Wieger en Bianca. Na de verkoop van de Europa Garage in Coevorden zochten we stalling voor onze eigen voertuigcollectie — en merkten al snel dat veel anderen met hetzelfde vraagstuk zaten.
+
+Naast plek voor campers, caravans en oldtimers zagen we nog een behoefte: snel en zonder gedoe grote hoeveelheden statiegeld inleveren. Met onze opvangmachine voegden we dat gemak toe op hetzelfde plein.
+
+Nu nog een naam... Die heeft u vast al geraden. Samen werken we met veel enthousiasme uw passie veilig onderdak te bieden!`
+  }
+})
+
+const paragraphs = computed(() =>
+  props.description
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+)
+</script>
+
+<template>
+  <SectionWidget id="about" :badge="badge" :title="title" description="">
+    <div class="description-paragraphs">
+      <p v-for="(paragraph, index) in paragraphs" :key="index">
+        {{ paragraph }}
+      </p>
+    </div>
+    <HeroImg class="about-hero" height="28dvh" image="/assets/about.jpg" />
+  </SectionWidget>
+</template>
+
+<style scoped lang="scss">
+#about {
+  margin: 0 auto;
+}
+
+.description-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  p {
+    margin: 0;
+  }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\ContactForm.vue
+================================================================================
+<script setup>
+import { reactive, ref } from 'vue'
+import SectionWidget from '@/components/cards/Big.vue'
+
+const form = reactive({
+  name: '',
+  email: '',
+  subject: 'stalling',
+  vehicleType: 'oldtimer',
+  message: ''
+})
+
+const isSubmitted = ref(false)
+const isLoading = ref(false)
+const errorMessage = ref('')
+
+const handleSubmit = async () => {
+  isLoading.value = true
+  errorMessage.value = ''
+
+  try {
+    const response = await fetch('contact.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form)
+    })
+
+    const result = await response.json()
+
+    if (result.success) {
+      isSubmitted.value = true
+    } else {
+      errorMessage.value = result.message || 'Er is iets misgegaan. Probeer het later opnieuw.'
+    }
+  } catch (error) {
+    errorMessage.value = 'Kan geen verbinding maken met de server.'
+  } finally {
+    isLoading.value = false
+  }
+}
+</script>
+
+<template>
+  <SectionWidget id="contact" title="Neem contact op"
+    description="Heb je een vraag over stalling of statiegeld? Vul het formulier in en we reageren snel!">
+    <div v-if="isSubmitted" class="success-message">
+      Bedankt voor je bericht! We nemen snel contact met je op.
+    </div>
+    <div v-if="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+    <form v-if="!isSubmitted" @submit.prevent="handleSubmit" class="contact-form">
+      <div class="form-group">
+        <label for="name">Naam</label>
+        <input type="text" id="name" v-model="form.name" required placeholder="Je volledige naam">
+      </div>
+      <div class="form-group">
+        <label for="email">E-mailadres</label>
+        <input type="email" id="email" v-model="form.email" required placeholder="naam@voorbeeld.nl">
+      </div>
+      <div class="form-group">
+        <label for="subject">Onderwerp</label>
+        <select id="subject" v-model="form.subject">
+          <option value="stalling">Stalling</option>
+          <option value="statiegeld">Statiegeld</option>
+          <option value="anders">Anders</option>
+        </select>
+      </div>
+      <div class="form-group" v-if="form.subject === 'stalling'">
+        <label for="vehicleType">Type voertuig</label>
+        <select id="vehicleType" v-model="form.vehicleType">
+          <option value="oldtimer">Oldtimer</option>
+          <option value="camper">Camper</option>
+          <option value="caravan">Caravan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="message">Bericht</label>
+        <textarea id="message" v-model="form.message" rows="5" required placeholder="Typ hier je bericht..."></textarea>
+      </div>
+      <button type="submit" class="submit-btn" :disabled="isLoading">
+        {{ isLoading ? 'Bezig met verzenden...' : 'Verstuur bericht' }}
+      </button>
+    </form>
+  </SectionWidget>
+</template>
+
+<style scoped lang="scss">
+#contact {
+  margin: 0 auto;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: #1B3b5b;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: var(--font-size-base);
+    font-family: inherit;
+    padding: 12px 16px;
+    border: 1px solid #d1d9e0;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      border-color: #1B3b5b;
+      box-shadow: 0 0 0 3px rgba(27, 59, 91, 0.1);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.submit-btn {
+  background-color: #1B3b5b;
+  color: #ffffff;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  margin-top: 10px;
+
+  &:hover:not(:disabled) {
+    background-color: #264d75;
+  }
+
+  &:disabled {
+    background-color: #a0aec0;
+    cursor: not-allowed;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+.success-message {
+  font-size: var(--font-size-base);
+  background-color: #e6f4ea;
+  color: #137333;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.error-message {
+  font-size: var(--font-size-base);
+  background-color: #fce8e6;
+  color: #c5221f;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  #contact {
+    width: 100%;
+  }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\Deposits.vue
+================================================================================
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import HeroImg from '@/components/HeroImg.vue'
+import SectionWidget from '@/components/cards/Big.vue'
+
+const props = defineProps({
+  badge: { type: String, default: 'Statiegeld Service' },
+  title: { type: String, default: 'Statiegeld Inleveren op Wibi Plein' },
+  description: {
+    type: String,
+    default: 'U kunt bij ons terecht voor stalling van elk soort blik, maar ook voor flesjes. Onze machine verwerkt gehele zakken tegelijk zodat u veel tijd bespaart!'
+  },
+  features: {
+    type: Array,
+    default: () => [
+      'Stort hele zakken met blikjes en plastic flessen in één keer',
+      'Geen gedoe met stuk voor stuk invoeren',
+      'Directe en snelle verwerking van uw statiegeld',
+      'Ruim terrein en goed bereikbaar met de auto en aanhanger'
+    ]
+  }
+})
+
+const scrollTrackRef = ref(null)
+const visibleCount = ref(0)
+
+const handleScroll = () => {
+  if (!scrollTrackRef.value) return
+
+  const { top } = scrollTrackRef.value.getBoundingClientRect()
+  const totalScrollable = scrollTrackRef.value.offsetHeight - window.innerHeight
+  const total = props.features.length
+
+  if (totalScrollable <= 0) {
+    visibleCount.value = total
+    return
+  }
+
+  const progress = Math.min(1, Math.max(0, -top / totalScrollable))
+  visibleCount.value = Math.min(total, Math.floor(progress * (total + 0.5)))
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  handleScroll()
+})
+
+onUnmounted(() => window.removeEventListener('scroll', handleScroll))
+</script>
+
+<template>
+  <div ref="scrollTrackRef" class="scroll-track">
+    <div class="sticky-center">
+      <SectionWidget id="deposits" :badge="badge" :title="title" :description="description">
+        <HeroImg class="deposit-hero" height="clamp(150px, 22dvh, 260px)" image="assets/deposits/deposits.png" />
+        <div class="sub-container-tile">
+          <h3>Hoe werkt de automaat?</h3>
+          <ul v-if="features.length" class="feature-list">
+            <li v-for="(feature, index) in features" :key="index" :class="{ 'is-visible': index < visibleCount }">
+              <span class="bullet">•</span>
+              <span>{{ feature }}</span>
+            </li>
+          </ul>
+        </div>
+      </SectionWidget>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.scroll-track {
+  min-height: 220vh;
+  position: relative;
+}
+
+.sticky-center {
+  position: sticky;
+  top: 0;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#deposits {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.deposit-hero {
+  margin-bottom: 1.5rem;
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  li {
+    font-size: var(--font-size-base);
+    color: #2d3748;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.bullet {
+  color: #2E8B57;
+  font-weight: var(--font-weight-bold);
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\PackageDepot.vue
+================================================================================
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import HeroImg from '@/components/HeroImg.vue'
+import SectionWidget from '@/components/cards/Big.vue'
+
+const props = defineProps({
+    badge: { type: String, default: 'Pakketpunt' },
+    title: { type: String, default: 'Mondial Relay Pakketkluis op Wibi Plein' },
+    description: {
+        type: String,
+        default: 'Eenvoudig en op uw eigen moment pakketten ophalen, versturen of retourneren via onze Mondial Relay pakketkluis. Gelegen op ons ruime en goed bereikbare terrein, zodat u direct voor de deur kunt parkeren en zonder wachttijd uw zending regelt.'
+    },
+    features: {
+        type: Array,
+        default: () => [
+            'Kies Wibi Plein als afhaalpunt of maak online een verzendlabel aan',
+            'Scan uw pincode of QR-code op het scherm van de pakketkluis',
+            'Het kluisje opent direct om uw pakket op te halen of te plaatsen'
+        ]
+    }
+})
+
+const scrollTrackRef = ref(null)
+const visibleCount = ref(0)
+
+const handleScroll = () => {
+    if (!scrollTrackRef.value) return
+
+    const { top } = scrollTrackRef.value.getBoundingClientRect()
+    const totalScrollable = scrollTrackRef.value.offsetHeight - window.innerHeight
+    const total = props.features.length
+
+    if (totalScrollable <= 0) {
+        visibleCount.value = total
+        return
+    }
+
+    const progress = Math.min(1, Math.max(0, -top / totalScrollable))
+    visibleCount.value = Math.min(total, Math.floor(progress * (total + 0.5)))
+}
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+})
+
+onUnmounted(() => window.removeEventListener('scroll', handleScroll))
+</script>
+
+<template>
+    <div ref="scrollTrackRef" class="scroll-track">
+        <div class="sticky-center">
+            <SectionWidget id="deposits" :badge="badge" :title="title" :description="description">
+                <HeroImg class="deposit-hero" height="clamp(150px, 22dvh, 260px)" image="/assets/package/package.png" />
+                <div class="sub-container-tile">
+                    <h3>Hoe werkt het pakketpunt?</h3>
+                    <ul v-if="features.length" class="feature-list">
+                        <li v-for="(feature, index) in features" :key="index"
+                            :class="{ 'is-visible': index < visibleCount }">
+                            <span class="bullet">•</span>
+                            <span>{{ feature }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </SectionWidget>
+        </div>
+    </div>
+</template>
+
+<style scoped lang="scss">
+.scroll-track {
+    min-height: 220vh;
+    position: relative;
+}
+
+.sticky-center {
+    position: sticky;
+    top: 0;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#deposits {
+    width: 100%;
+    max-width: 1100px;
+}
+
+.deposit-hero {
+    margin-bottom: 1.5rem;
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    li {
+        font-size: var(--font-size-base);
+        color: #2d3748;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+        &.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+.bullet {
+    color: #2E8B57;
+    font-weight: var(--font-weight-bold);
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\intro\Desktop.vue
+================================================================================
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import IntroBar from '@/components/sections/intro/IntroBar.vue'
+import HeroImg from '@/components/HeroImg.vue'
+
+const scrolled = ref(false)
+
+const handleScroll = () => {
+    scrolled.value = window.scrollY > 50
+}
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true })
+})
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll)
+})
+</script>
+
+<template>
+    <div id="intro">
+        <section class="hero-section">
+            <div class="hero-left">
+                <Transition name="fade-up" appear>
+                    <div class="hero-logo-wrapper">
+                        <img src="/assets/logo.png" alt="Wibi Plein Logo" id="hero-logo"
+                            :class="{ 'scrolled': scrolled }" />
+                    </div>
+                </Transition>
+                <Transition name="fade-down" appear>
+                    <div class="hero-text">
+                        <h1>Professionele stalling voor campers, caravans &amp; oldtimers</h1>
+                    </div>
+                </Transition>
+            </div>
+            <Transition name="slide-right" appear>
+                <HeroImg  id="hero-intro" height="63dvh"></HeroImg>
+            </Transition>
+        </section>
+        <Transition name="fade-up" appear>
+            <IntroBar class="intro-bar-delayed" />
+        </Transition>
+    </div>
+</template>
+
+<style scoped lang="scss">
+@use '@/assets/transitions.scss';
+
+#intro {
+    margin-bottom: 480px;
+}
+
+#hero-intro {
+    width: 50%;
+
+    :deep(.hero-frame),
+    :deep(.hero-frame::after) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+}
+
+.hero-section {
+    display: flex;
+    gap: 4rem;
+    width: 100vw;
+    position: relative;
+    margin-bottom: 10dvh;
+    left: 48.45%;
+    transform: translateX(-50%);
+}
+
+.hero-left {
+    padding-left: max(2rem, calc((100vw - 1280px) / 2 + 2rem));
+}
+
+#hero-logo {
+    height: 36dvh;
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &.scrolled {
+        height: 80px;
+    }
+}
+
+.hero-text {
+    h1 {
+        margin-top: 64px;
+        margin-right: 30%;
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-bold);
+        color: #1B3b5b;
+        line-height: 1.2;
+        margin-bottom: 1rem;
+    }
+}
+
+.intro-bar-delayed.fade-up-enter-active {
+    transition-delay: 0s;
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\intro\IntroBar.vue
+================================================================================
+<script setup>
+import Card from '@/components/cards/Small.vue';
+
+const getIconUrl = (name) => `/assets/icon/${name}.png`
+
+const services = [
+  {
+    id: 'stalling',
+    title: 'Stalling',
+    icon: getIconUrl('warehouse'),
+  },
+  {
+    id: 'statiegeld',
+    title: 'Statiegeld',
+    icon: getIconUrl('glass-bin'),
+  }, {
+    id: 'pakketpunt',
+    title: 'Pakketpunt',
+    icon: getIconUrl('package'),
+  }
+]
+</script>
+
+<template>
+  <section id="services">
+    <div id="services-grid">
+      <Transition name="fade-up" appear v-for="(service, index) in services" :key="service.id">
+        <Card class="card-intro" :title="service.title" :icon-src="service.icon" :centered="true"
+          :style="{ transitionDelay: `${index * 0.5}s` }" />
+      </Transition>
+    </div>
+  </section>
+</template>
+
+<style scoped lang="scss">
+@use '@/assets/transitions.scss';
+
+#services {
+  max-width: 900px;
+  margin: 2dvh auto;
+  padding: 0 1rem;
+}
+
+.card-intro {
+  width: 50%;
+}
+
+#services-grid {
+  display: flex;
+  gap: 1.5dvh;
+}
+
+@media (max-width: 768px) {
+  #services {
+    padding: 0;
+  }
+
+  .card-intro {
+    width: 32.25%;
+  }
+
+  h3 {
+    font-size: 12px;
+  }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\intro\Mobile.vue
+================================================================================
+<script setup>
+import { ref, onMounted } from 'vue'
+import IntroBar from '@/components/sections/intro/IntroBar.vue'
+import HeroImg from '@/components/HeroImg.vue'
+
+const words = "Professionele stalling & slimme statiegeldservice op één plek".split(" ")
+const visibleCount = ref(0)
+const showIntroBar = ref(false)
+const showHeroImg = ref(false)
+
+onMounted(() => {
+    const interval = setInterval(() => {
+        if (visibleCount.value < words.length) {
+            visibleCount.value++
+        } else {
+            clearInterval(interval)
+            setTimeout(() => {
+                showIntroBar.value = true
+            }, 300)
+        }
+    }, 275)
+})
+
+const onIntroBarReady = () => {
+    showHeroImg.value = true
+}
+</script>
+
+<template>
+    <div id="intro-mobile">
+        <div v-if="!showHeroImg" class="hero-placeholder"></div>
+        <HeroImg v-else class="hero-fade-in" height="19dvh" />
+        <h1>
+            <span v-for="(word, index) in words" :key="index" class="fade-word"
+                :class="{ 'visible': index < visibleCount }">
+                {{ word }}&nbsp;
+            </span>
+        </h1>
+        <Transition name="fade-up" @after-enter="onIntroBarReady">
+            <IntroBar v-if="showIntroBar" />
+        </Transition>
+    </div>
+</template>
+
+<style scoped lang="scss">
+@use '@/assets/transitions.scss';
+
+#intro-mobile {
+    height: 115dvh;
+}
+
+.hero-placeholder {
+    height: 19dvh;
+    width: 100%;
+}
+
+.hero-fade-in {
+    animation: fadeInComponent 0.6s ease forwards;
+}
+
+h1 {
+    line-height: 1.4;
+    min-height: 150px;
+    padding: 5dvh 0;
+}
+
+.fade-word {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+    display: inline-block;
+    transition: opacity 0.5s ease, filter 0.5s ease, transform 0.5s ease;
+
+    &.visible {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInComponent {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\storage\Desktop.vue
+================================================================================
+<script setup>
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import Card from '@/components/cards/Small.vue'
+import CardContent from '@/components/SubContent.vue'
+
+const isVisible = ref(false)
+const entranceDone = ref(false)
+const sectionRef = ref(null)
+const stickyRef = ref(null)
+
+const p1 = ref(0)
+const p2 = ref(0)
+const showcaseProgress = ref(0)
+
+let observer = null
+let rafId = null
+let entranceTimer = null
+
+const getIconUrl = (name) => `/assets/icon/${name}.png`
+const getHeaderUrl = (folder, filename) => `/assets/storage/${folder}/${filename}.jpg`
+
+const storageTypes = [
+  {
+    id: 'oldtimers',
+    title: 'Oldtimers',
+    icon: getIconUrl('car'),
+    headerImgTop: getHeaderUrl('oldtimer', 'left'),
+    headerImgBottom: getHeaderUrl('oldtimer', 'right'),
+    description: 'Constante en geventileerde omgeving om uw klassieker in topconditie te houden.',
+    longDescription: 'Klassiekers vragen om speciale zorg en liefde. In onze afgesloten, constante omgeving blijft jouw waardevolle auto geventileerd en perfect geconditioneerd bewaard.',
+    features: [
+      'Behoud van lak en metaal tegen roest',
+      'Discreet en veilig ondergebracht',
+      'Met liefde en zorg beheerd terrein'
+    ]
+  },
+  {
+    id: 'campers',
+    title: 'Campers',
+    icon: getIconUrl('camper'),
+    headerImgTop: getHeaderUrl('camper', 'left'),
+    headerImgBottom: getHeaderUrl('camper', 'right'),
+    description: 'Geschikt voor zowel compacte buscampers als grote integraalcampers.',
+    features: [
+      'Royaal bemeten inrijhoogte',
+      'Ruimte om op uw gemak in en uit te pakken',
+      'Goede beveiliging van het terrein'
+    ],
+    longDescription: 'Een camper is een kostbaar bezit dat veel te lijden heeft onder weersinvloeden. Onze ruime, vorstvrije stalling biedt een geconditioneerde omgeving waar je camper schoon, droog en direct klaar voor vertrek blijft.'
+  },
+  {
+    id: 'motoren',
+    title: 'Motoren',
+    icon: getIconUrl('motorcycle'),
+    headerImgTop: getHeaderUrl('motorcycle', 'left'),
+    headerImgBottom: getHeaderUrl('motorcycle', 'right'),
+    description: 'Veilige en droge plek voor de winterstop of het hele jaar door.',
+    longDescription: 'Je motor is kwetsbaar voor vocht en temperatuurschommelingen. Vocht veroorzaakt roestvorming op de ketting en krammen, terwijl de accu langzaam leegloopt in de kou. Onze geventileerde en droge binnenruimte beschermt jouw tweewieler optimaal, met laadmogelijkheden zodat je in het voorjaar direct weer op pad kunt.',
+    features: [
+      'Mogelijkheid tot aansluiten druppellader',
+      'Eenvoudig in- en uitrijden voor een rit',
+      'Optimaal geventileerde ruimte'
+    ]
+  },
+  {
+    id: 'caravans',
+    title: 'Caravans',
+    icon: getIconUrl('caravan'),
+    headerImgTop: getHeaderUrl('caravan', 'left'),
+    headerImgBottom: getHeaderUrl('caravan', 'right'),
+    description: 'Ruime plekken met voldoende manoeuvreerruimte bij het halen en brengen.',
+    longDescription: 'Buitenstalling zorgt al snel voor vuil op het dak, groene aanslag en vochtschade aan naden en kitranden. Door je caravan overdekt en vorstvrij te parkeren blijft de carrosserie spik en span en verleng je de levensduur van de afdichtingen.',
+    features: [
+      'Beschermd tegen UV-straling en vocht',
+      'Schoon en droog voor het kampeerseizoen',
+      'Brede doorgangen voor gemakkelijk parkeren'
+    ]
+  }
+]
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+const smoothstep = (t) => t * t * (3 - 2 * t)
+
+const activeIndex = computed(() =>
+  clamp(Math.floor(showcaseProgress.value + 0.325), 0, storageTypes.length - 1)
+)
+const currentStorageType = computed(() => storageTypes[activeIndex.value])
+const showHeaderImages = computed(() => p2.value >= 0.95)
+
+const updateScroll = () => {
+  rafId = null
+  if (!sectionRef.value) return
+
+  const rect = sectionRef.value.getBoundingClientRect()
+  const windowHeight = window.innerHeight
+  const stickyTop = windowHeight * 0.1
+  const stickyHeight = windowHeight * 0.86
+
+  const totalStickyTravel = Math.max(rect.height - stickyHeight, 1)
+  const stickyScrolled = stickyTop - rect.top
+  const progress = clamp(stickyScrolled / totalStickyTravel, 0, 1)
+
+  if (progress > 0 && !isVisible.value) {
+    isVisible.value = true
+  }
+
+  p1.value = smoothstep(clamp(progress / 0.12, 0, 1))
+  p2.value = smoothstep(clamp((progress - 0.12) / 0.10, 0, 1))
+
+  const maxShowcase = storageTypes.length - 0.325
+  showcaseProgress.value = clamp(((progress - 0.22) / 0.76) * maxShowcase, 0, maxShowcase)
+
+  if (p1.value > 0 && !entranceDone.value) {
+    entranceDone.value = true
+  }
+}
+
+const handleScroll = () => {
+  if (!rafId) {
+    rafId = requestAnimationFrame(updateScroll)
+  }
+}
+
+const getCardSlotStyle = (index) => {
+  const moveX = (index % 2 === 0 ? 1 : -1) * p1.value * 57.5
+  const moveY = (index < 2 ? 1 : -1) * p1.value * 57.5
+  const shiftLeft = p2.value * -25
+
+  let slideOutX = 0
+  if (p2.value >= 0.95 && index < storageTypes.length - 1) {
+    const slotLocal = showcaseProgress.value - index
+    if (slotLocal > 0.35) {
+      const slideT = clamp((slotLocal - 0.35) / 0.65, 0, 1)
+      slideOutX = smoothstep(slideT) * -55
+    }
+  }
+
+  const totalVw = shiftLeft + slideOutX
+
+  return {
+    transitionDelay: !entranceDone.value ? `${index * 0.12}s` : '0s',
+    transform: `translate3d(${totalVw}vw, 0, 0) translate3d(${moveX}%, ${moveY}%, 0)`,
+    zIndex: storageTypes.length - index
+  }
+}
+
+const getCardStyle = () => ({
+  backgroundColor: `rgba(255, 255, 255, ${0.75 + p1.value * 0.25})`
+})
+
+const preloadImages = () => {
+  storageTypes.forEach((item) => {
+    const topImg = new Image()
+    topImg.src = item.headerImgTop
+    const bottomImg = new Image()
+    bottomImg.src = item.headerImgBottom
+  })
+}
+
+onMounted(() => {
+  preloadImages()
+  updateScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('resize', handleScroll, { passive: true })
+
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting && !isVisible.value) {
+        isVisible.value = true
+        entranceTimer = setTimeout(() => {
+          entranceDone.value = true
+        }, 850)
+      }
+    },
+    { threshold: 0.05 }
+  )
+
+  if (sectionRef.value) observer.observe(sectionRef.value)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleScroll)
+  if (rafId) cancelAnimationFrame(rafId)
+  if (entranceTimer) clearTimeout(entranceTimer)
+  observer?.disconnect()
+})
+</script>
+
+<template>
+  <section ref="sectionRef" id="storage">
+    <div ref="stickyRef" class="sticky-wrapper">
+      <Transition name="fly-left">
+        <div v-if="showHeaderImages" id="header-img-top" class="header-img">
+          <Transition name="img-fade">
+            <div :key="currentStorageType.id" class="header-img-bg"
+              :style="{ backgroundImage: `url(${currentStorageType.headerImgTop})` }" />
+          </Transition>
+        </div>
+      </Transition>
+
+      <div class="content-container">
+        <div class="section-header">
+          <h2>Onze Stalling &amp; Mogelijkheden</h2>
+          <p>Overdekte en beveiligde ruimte voor uiteenlopende voertuigen op Wibi Plein.</p>
+        </div>
+
+        <div class="cards-grid" :class="{ 'is-visible': isVisible, 'entrance-done': entranceDone }">
+          <div v-for="(item, index) in storageTypes" :key="item.id" class="card-slot" :style="getCardSlotStyle(index)">
+            <Card :badge="item.icon" :title="item.title"  :features="item.features"
+              :iconSrc="item.icon" :style="getCardStyle()" />
+          </div>
+        </div>
+
+        <div v-if="isVisible && p2 > 0.65" id="card-content">
+          <Transition name="content-swap">
+            <CardContent :key="currentStorageType.id" :title="currentStorageType.title"
+              :description="currentStorageType.longDescription" />
+          </Transition>
+        </div>
+      </div>
+
+      <Transition name="fly-right">
+        <div v-if="showHeaderImages" id="header-img-bottom" class="header-img">
+          <Transition name="img-fade">
+            <div :key="currentStorageType.id" class="header-img-bg"
+              :style="{ backgroundImage: `url(${currentStorageType.headerImgBottom})` }" />
+          </Transition>
+        </div>
+      </Transition>
+    </div>
+  </section>
+</template>
+
+<style scoped lang="scss">
+#storage {
+  position: relative;
+  width: 100%;
+  height: 750vh;
+  margin: 3rem 0 23vh;
+  padding: 0;
+
+  #header-img-bottom {
+    top: 58vh;
+  }
+}
+
+.sticky-wrapper {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 10vh;
+  height: 86vh;
+  overflow: visible;
+}
+
+.header-img {
+  position: absolute;
+  width: 100%;
+  height: 28vh;
+  border: 2px solid #1B3b5b;
+  border-radius: 8px;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.header-img-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+#card-content {
+  position: absolute;
+  top: 35.5vh;
+  right: 12.5%;
+  width: 50%;
+}
+
+.section-header {
+  text-align: center;
+  padding-top: 9vh;
+
+  h2 {
+    font-size: var(--font-size-3xl);
+    color: #1B3b5b;
+    margin-bottom: 0.4rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  p {
+    font-size: var(--font-size-base);
+    color: rgba(27, 59, 91, 0.8);
+  }
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 48px;
+}
+
+.card-slot {
+  position: relative;
+  display: flex;
+  opacity: 0;
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+
+  >* {
+    width: 100%;
+  }
+}
+
+.cards-grid.is-visible .card-slot {
+  opacity: 1;
+}
+
+.cards-grid.entrance-done .card-slot {
+  transition: none;
+}
+
+.fly-left-enter-active,
+.fly-left-leave-active,
+.fly-right-enter-active,
+.fly-right-leave-active {
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fly-left-enter-from,
+.fly-left-leave-to {
+  opacity: 0;
+  transform: translate3d(-40px, 0, 0);
+}
+
+.fly-right-enter-from,
+.fly-right-leave-to {
+  opacity: 0;
+  transform: translate3d(40px, 0, 0);
+}
+
+.img-fade-enter-active,
+.img-fade-leave-active {
+  transition: opacity 0.35s ease;
+}
+
+.img-fade-enter-from,
+.img-fade-leave-to {
+  opacity: 0;
+}
+
+.content-swap-enter-active,
+.content-swap-leave-active {
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.content-swap-leave-active {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.content-swap-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.content-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (max-width: 800px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\components\sections\storage\Mobile.vue
+================================================================================
+<script setup>
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import SectionWidget from '@/components/cards/Big.vue'
+
+const imgUrl = (folder, side) =>`/assets/storage/${folder}/${side}.jpg`
+
+const DEFAULT_ITEMS = [
+    {
+        id: 'oldtimers',
+        title: 'Oldtimers',
+        folder: 'oldtimer',
+        features: [
+            'Behoud van lak en metaal tegen roest',
+            'Discreet en veilig ondergebracht',
+            'Met liefde en zorg beheerd terrein'
+        ]
+    },
+    {
+        id: 'campers',
+        title: 'Campers',
+        folder: 'camper',
+        features: [
+            'Extra ruime plekken met hoge doorrijhoogte',
+            'Verhard en schoon terrein',
+            'Handig voor de winterstalling of vakantie'
+        ]
+    },
+    {
+        id: 'caravans',
+        title: 'Caravans',
+        folder: 'caravan',
+        features: [
+            'Ruime overdekte parkeerplaatsen',
+            'Beschermd tegen alle weersomstandigheden',
+            'Goed beveiligd terrein met cameratoezicht'
+        ]
+    },
+    {
+        id: 'motoren',
+        title: 'Motoren',
+        folder: 'motorcycle',
+        features: [
+            'Veilige en vorstvrije overdekte stalling',
+            'Optie voor druppellader aansluiting',
+            'Gemakkelijk en snel toegankelijk'
+        ]
+    }
+]
+
+const props = defineProps({
+    badge: { type: String, default: 'Stalling Service' },
+    title: { type: String, default: 'Voertuigstalling' },
+    description: { type: String, default: 'Overdekte en beveiligde ruimte voor uiteenlopende voertuigen op Wibi Plein.' },
+    items: { type: Array, default: () => [] }
+})
+
+const storageItems = computed(() =>
+    (props.items.length ? props.items : DEFAULT_ITEMS).map(item => ({
+        ...item,
+        headerImgTop: item.headerImgTop || imgUrl(item.folder, 'left'),
+        headerImgBottom: item.headerImgBottom || imgUrl(item.folder, 'right')
+    }))
+)
+
+const stackContainer = ref(null)
+const scrollProgress = ref(0)
+const hasLanded = ref(false)
+
+let rafId = null
+let stableViewportHeight = 0
+let lastWidth = 0
+
+const updateViewportMetrics = () => {
+    if (window.innerWidth !== lastWidth || stableViewportHeight === 0) {
+        lastWidth = window.innerWidth
+        stableViewportHeight = window.innerHeight
+    }
+}
+
+const updateScroll = () => {
+    rafId = null
+    if (!stackContainer.value) return
+
+    const rect = stackContainer.value.getBoundingClientRect()
+    const totalScrollable = rect.height - stableViewportHeight
+    if (totalScrollable <= 0) return
+
+    hasLanded.value = rect.top <= 100
+
+    const offset = stableViewportHeight * 0.4
+    const progress = (-rect.top - offset) / (totalScrollable - offset)
+    scrollProgress.value = Math.min(1, Math.max(0, progress))
+}
+
+const handleScroll = () => {
+    if (!rafId) {
+        rafId = requestAnimationFrame(updateScroll)
+    }
+}
+
+const handleResize = () => {
+    updateViewportMetrics()
+    handleScroll()
+}
+
+const preloadImages = () => {
+    storageItems.value.forEach((item) => {
+        const topImg = new Image()
+        topImg.src = item.headerImgTop
+        const bottomImg = new Image()
+        bottomImg.src = item.headerImgBottom
+    })
+}
+
+onMounted(() => {
+    preloadImages()
+    updateViewportMetrics()
+    updateScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleResize, { passive: true })
+})
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll)
+    window.removeEventListener('resize', handleResize)
+    if (rafId) cancelAnimationFrame(rafId)
+})
+
+const currentStorageType = computed(() => {
+    const lastIndex = storageItems.value.length - 1
+    const index = Math.min(Math.floor(scrollProgress.value * lastIndex + 0.35), lastIndex)
+    return storageItems.value[Math.max(0, index)]
+})
+
+const getCardStyle = (index) => {
+    const lastIndex = storageItems.value.length - 1
+    const t = index === lastIndex
+        ? 0
+        : Math.min(1, Math.max(0, scrollProgress.value * lastIndex - index))
+
+    return {
+        transform: `translate3d(${t * 100}vw, 0, 0) scale(${1 - t * 0.05})`,
+        zIndex: storageItems.value.length - index
+    }
+}
+</script>
+
+<template>
+    <section id="storage">
+        <div ref="stackContainer" class="scroll-runway">
+            <div class="sticky-wrapper">
+                <SectionWidget class="storage-widget" :badge="badge" :title="title" :description="description">
+                    <div class="widget-body">
+                        <div class="header-img-slot">
+                            <Transition name="fade-up">
+                                <div v-if="hasLanded" class="header-img-wrapper">
+                                    <Transition name="img-fade">
+                                        <div :key="currentStorageType.id" class="header-img"
+                                            :style="{ backgroundImage: `url(${currentStorageType.headerImgTop})` }" />
+                                    </Transition>
+                                </div>
+                            </Transition>
+                        </div>
+
+                        <div class="card-stack">
+                            <div v-for="(item, index) in storageItems" :key="item.id || index"
+                                class="sub-container-tile" :style="getCardStyle(index)">
+                                <h3>{{ item.title }}</h3>
+                                <ul v-if="item.features?.length" class="feature-list">
+                                    <li v-for="(feature, fIndex) in item.features" :key="fIndex">
+                                        <span class="bullet">•</span>
+                                        <span>{{ feature }}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="header-img-slot">
+                            <Transition name="fade-down">
+                                <div v-if="hasLanded" class="header-img-wrapper">
+                                    <Transition name="img-fade">
+                                        <div :key="currentStorageType.id" class="header-img"
+                                            :style="{ backgroundImage: `url(${currentStorageType.headerImgBottom})` }" />
+                                    </Transition>
+                                </div>
+                            </Transition>
+                        </div>
+                    </div>
+                </SectionWidget>
+            </div>
+        </div>
+    </section>
+</template>
+
+<style scoped lang="scss">
+#storage {
+    overflow-x: clip;
+}
+
+.scroll-runway {
+    position: relative;
+    height: 350vh;
+}
+
+.sticky-wrapper {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 16vh;
+}
+
+.storage-widget {
+    position: relative;
+    overflow: visible;
+    isolation: isolate;
+}
+
+.widget-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.header-img-slot {
+    width: 100%;
+    height: clamp(100px, 14vh, 170px);
+}
+
+.header-img-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(27, 59, 91, 0.2);
+    border-radius: 8px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.header-img {
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat;
+}
+
+.card-stack {
+    display: grid;
+    grid-template-areas: "stack";
+
+    .sub-container-tile {
+        grid-area: stack;
+        will-change: transform;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+    }
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    li {
+        font-size: var(--font-size-sm);
+        color: #2d3748;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        line-height: 1.4;
+    }
+
+    .bullet {
+        color: #2E8B57;
+        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-lg);
+        line-height: 1;
+    }
+}
+
+.img-fade-enter-active,
+.img-fade-leave-active {
+    transition: opacity 0.35s ease;
+}
+
+.img-fade-enter-from,
+.img-fade-leave-to {
+    opacity: 0;
+}
+
+@each $dir, $y in (up: 30px, down: -30px) {
+    .fade-#{$dir} {
+
+        &-enter-active,
+        &-leave-active {
+            transition: opacity 0.9s ease-out, transform 0.9s ease-out;
+        }
+
+        &-enter-from,
+        &-leave-to {
+            opacity: 0;
+            transform: translate3d(0, $y, 0);
+        }
+    }
+}
+</style>
+
+
+
+================================================================================
+BESTAND: src\stores\counter.js
+================================================================================
+import { ref, computed } from 'vue'
+import { defineStore } from 'pinia'
+
+export const useCounterStore = defineStore('counter', () => {
+  const count = ref(0)
+  const doubleCount = computed(() => count.value * 2)
+  function increment() {
+    count.value++
+  }
+
+  return { count, doubleCount, increment }
+})
+
+
+
+

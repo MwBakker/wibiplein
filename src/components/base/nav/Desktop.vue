@@ -3,6 +3,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 const scrolled = ref(false)
 
+
+
 const handleScroll = () => {
     scrolled.value = window.scrollY > 50
 }
@@ -21,7 +23,7 @@ onUnmounted(() => {
         <div id="nav-content">
             <div id="logo-container">
                 <Transition name="fade">
-                    <img v-if="scrolled" id="logo" src="@/assets/logo.png" alt="Wibi Plein Logo">
+                    <img v-if="scrolled" id="logo" src="/assets/logo.png" alt="Wibi Plein Logo">
                 </Transition>
             </div>
             <nav class="main-nav">
@@ -50,7 +52,8 @@ onUnmounted(() => {
     left: 0;
     align-items: center;
     background-color: transparent;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    transform: translateZ(0);
     z-index: 5;
     padding: 20px 40px;
 }

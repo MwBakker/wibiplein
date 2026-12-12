@@ -1,6 +1,5 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import defaultHeroImg from '@/assets/hero.jpg'
 
 defineProps({
     height: { type: String, default: '19dvh' },
@@ -32,7 +31,7 @@ onUnmounted(() => observer?.disconnect())
     <div ref="heroRef" class="hero-wrapper" :style="{ height }">
         <div v-if="show && isInView" class="hero-frame">
             <div class="hero-reveal">
-                <div class="hero-image" :style="{ backgroundImage: `url('${image || defaultHeroImg}')` }" />
+                <div class="hero-image" :style="{ backgroundImage: `url('${image || '/assets/hero.jpg'}')` }" />
             </div>
         </div>
     </div>
@@ -58,7 +57,7 @@ onUnmounted(() => observer?.disconnect())
         content: '';
         position: absolute;
         inset: 0;
-        border: 3px solid #1B3b5b;
+        border: 2px solid #1B3b5b;
         border-radius: 8px;
         pointer-events: none;
         animation: drawBorder 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;

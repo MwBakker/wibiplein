@@ -2,8 +2,7 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import SectionWidget from '@/components/cards/Big.vue'
 
-const imgUrl = (folder, side) =>
-    new URL(`../../../assets/storage/${folder}/${side}.jpg`, import.meta.url).href
+const imgUrl = (folder, side) => `/assets/storage/${folder}/${side}.jpg`
 
 const DEFAULT_ITEMS = [
     {
@@ -67,26 +66,81 @@ const stackContainer = ref(null)
 const scrollProgress = ref(0)
 const hasLanded = ref(false)
 
-const handleScroll = () => {
+let rafId = null
+let targetProgress = 0
+let stableViewportHeight = 0
+let lastWidth = 0
+
+const updateViewportMetrics = () => {
+    if (window.innerWidth !== lastWidth || stableViewportHeight === 0) {
+        lastWidth = window.innerWidth
+        stableViewportHeight = window.innerHeight
+    }
+}
+
+const animateProgress = () => {
+    const diff = targetProgress - scrollProgress.value
+
+    if (Math.abs(diff) < 0.0004) {
+        scrollProgress.value = targetProgress
+        rafId = null
+        return
+    }
+
+    scrollProgress.value += diff * 0.08
+    rafId = requestAnimationFrame(animateProgress)
+}
+
+const updateScroll = () => {
     if (!stackContainer.value) return
 
-    const { top } = stackContainer.value.getBoundingClientRect()
-    const totalScrollable = stackContainer.value.offsetHeight - window.innerHeight
+    const rect = stackContainer.value.getBoundingClientRect()
+    const totalScrollable = rect.height - stableViewportHeight
     if (totalScrollable <= 0) return
 
-    hasLanded.value = top <= 100
+    hasLanded.value = rect.top <= 100
 
-    const offset = window.innerHeight * 0.4
-    const progress = (-top - offset) / (totalScrollable - offset)
-    scrollProgress.value = Math.min(1, Math.max(0, progress))
+    const offset = stableViewportHeight * 0.4
+    const progress = (-rect.top - offset) / (totalScrollable - offset)
+    targetProgress = Math.min(1, Math.max(0, progress))
+
+    if (!rafId) {
+        rafId = requestAnimationFrame(animateProgress)
+    }
+}
+
+const handleResize = () => {
+    updateViewportMetrics()
+    updateScroll()
+}
+
+const preloadImages = () => {
+    storageItems.value.forEach((item) => {
+        const topImg = new Image()
+        topImg.src = item.headerImgTop
+        const bottomImg = new Image()
+        bottomImg.src = item.headerImgBottom
+    })
 }
 
 onMounted(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
+    preloadImages()
+    updateViewportMetrics()
+    updateScroll()
+    if (rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+    }
+    scrollProgress.value = targetProgress
+    window.addEventListener('scroll', updateScroll, { passive: true })
+    window.addEventListener('resize', handleResize, { passive: true })
 })
 
-onUnmounted(() => window.removeEventListener('scroll', handleScroll))
+onUnmounted(() => {
+    window.removeEventListener('scroll', updateScroll)
+    window.removeEventListener('resize', handleResize)
+    if (rafId) cancelAnimationFrame(rafId)
+})
 
 const currentStorageType = computed(() => {
     const lastIndex = storageItems.value.length - 1
@@ -101,7 +155,7 @@ const getCardStyle = (index) => {
         : Math.min(1, Math.max(0, scrollProgress.value * lastIndex - index))
 
     return {
-        transform: `translateX(${t * 110}%) scale(${1 - t * 0.05})`,
+        transform: `translate3d(${t * 100}vw, 0, 0) scale(${1 - t * 0.05})`,
         zIndex: storageItems.value.length - index
     }
 }
@@ -115,8 +169,12 @@ const getCardStyle = (index) => {
                     <div class="widget-body">
                         <div class="header-img-slot">
                             <Transition name="fade-up">
-                                <div v-if="hasLanded" class="header-img"
-                                    :style="{ backgroundImage: `url(${currentStorageType.headerImgTop})` }" />
+                                <div v-if="hasLanded" class="header-img-wrapper">
+                                    <Transition name="img-fade">
+                                        <div :key="currentStorageType.id" class="header-img"
+                                            :style="{ backgroundImage: `url(${currentStorageType.headerImgTop})` }" />
+                                    </Transition>
+                                </div>
                             </Transition>
                         </div>
 
@@ -135,8 +193,12 @@ const getCardStyle = (index) => {
 
                         <div class="header-img-slot">
                             <Transition name="fade-down">
-                                <div v-if="hasLanded" class="header-img"
-                                    :style="{ backgroundImage: `url(${currentStorageType.headerImgBottom})` }" />
+                                <div v-if="hasLanded" class="header-img-wrapper">
+                                    <Transition name="img-fade">
+                                        <div :key="currentStorageType.id" class="header-img"
+                                            :style="{ backgroundImage: `url(${currentStorageType.headerImgBottom})` }" />
+                                    </Transition>
+                                </div>
                             </Transition>
                         </div>
                     </div>
@@ -147,19 +209,25 @@ const getCardStyle = (index) => {
 </template>
 
 <style scoped lang="scss">
+#storage {
+    overflow-x: clip;
+}
+
 .scroll-runway {
     position: relative;
     height: 350vh;
 }
 
 .sticky-wrapper {
+    position: -webkit-sticky;
     position: sticky;
-    top: 16dvh;
+    top: 16vh;
 }
 
 .storage-widget {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
+    isolation: isolate;
 }
 
 .widget-body {
@@ -170,16 +238,23 @@ const getCardStyle = (index) => {
 
 .header-img-slot {
     width: 100%;
-    height: clamp(100px, 14dvh, 170px);
+    height: clamp(100px, 14vh, 170px);
+}
+
+.header-img-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(27, 59, 91, 0.2);
+    border-radius: 8px;
+    overflow: hidden;
+    isolation: isolate;
 }
 
 .header-img {
-    width: 100%;
-    height: 100%;
-    border: 1px solid rgba(27, 59, 91, 0.2);
-    border-radius: 8px;
+    position: absolute;
+    inset: 0;
     background: center / cover no-repeat;
-    transition: background-image 0.4s ease-in-out;
 }
 
 .card-stack {
@@ -189,7 +264,8 @@ const getCardStyle = (index) => {
     .sub-container-tile {
         grid-area: stack;
         will-change: transform;
-        transition: transform 0.05s linear;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
     }
 }
 
@@ -218,8 +294,19 @@ const getCardStyle = (index) => {
     }
 }
 
+.img-fade-enter-active,
+.img-fade-leave-active {
+    transition: opacity 0.35s ease;
+}
+
+.img-fade-enter-from,
+.img-fade-leave-to {
+    opacity: 0;
+}
+
 @each $dir, $y in (up: 30px, down: -30px) {
     .fade-#{$dir} {
+
         &-enter-active,
         &-leave-active {
             transition: opacity 0.9s ease-out, transform 0.9s ease-out;
@@ -228,7 +315,7 @@ const getCardStyle = (index) => {
         &-enter-from,
         &-leave-to {
             opacity: 0;
-            transform: translateY($y);
+            transform: translate3d(0, $y, 0);
         }
     }
 }

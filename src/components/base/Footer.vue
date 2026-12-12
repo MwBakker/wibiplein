@@ -2,10 +2,10 @@
     <footer id="footer">
         <div class="footer-content">
             <div class="admin-info">
-                <p class="copyright">&copy; 2026 Wibi Plein. Alle rechten voorbehouden.</p>
                 <p>Adres: Monierweg 4a, 7741 KT Coevorden</p>
                 <p>KvK: 04051747</p>
                 <p>BTW: NL 8041 0310 0B01</p>
+                <p class="copyright">&copy; 2026 Wibi Plein.</p>
             </div>
             <div class="container-tile">
                 <iframe id="maps-frame" title="Google Maps Locatie Wibi Plein"
@@ -48,7 +48,6 @@
 
         .copyright {
             font-weight: var(--font-weight-bold);
-            margin-bottom: 4px;
         }
     }
 }

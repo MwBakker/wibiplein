@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import HeroImg from '@/components/HeroImg.vue'
 import SectionWidget from '@/components/cards/Big.vue'
-import about from '@/assets/about.jpg'
 
 const props = defineProps({
   badge: {
@@ -38,11 +37,18 @@ const paragraphs = computed(() =>
         {{ paragraph }}
       </p>
     </div>
-    <HeroImg class="about-hero" height="28dvh" :image="about" />
+    <HeroImg class="about-hero" height="28dvh" image="/assets/about.jpg" />
   </SectionWidget>
 </template>
 
 <style scoped lang="scss">
+#about {
+  margin: 0 auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: 100px;
+}
+
 .description-paragraphs {
   display: flex;
   flex-direction: column;

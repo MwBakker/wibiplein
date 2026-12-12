@@ -12,7 +12,6 @@ import ContactForm from '@/components/sections/ContactForm.vue';
 import Footer from '@/components/base/Footer.vue';
 import About from '@/components/sections/About.vue';
 import PackageDepot from './components/sections/PackageDepot.vue';
-import logoUrl from '@/assets/logo.png'
 
 useSeoMeta({
   titleTemplate: '%s | Wibiplein',
@@ -21,17 +20,17 @@ useSeoMeta({
     'Alles over Wibiplein op één overzichtelijke pagina: opslag, pakketpunt, informatie en contact.',
   ogSiteName: 'Wibiplein',
   ogType: 'website'
-})
+});
 
 useHead({
   htmlAttrs: {
     lang: 'nl'
   },
   link: [
-    { rel: 'icon', type: 'image/png', href: logoUrl },
-    { rel: 'apple-touch-icon', href: logoUrl }
+    { rel: 'icon', type: 'image/png', href: '/assets/logo.png' },
+    { rel: 'apple-touch-icon', href: '/assets/logo.png' }
   ]
-})
+});
 
 const windowWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1200);
 const isMobile = computed(() => windowWidth.value < 768);
@@ -41,9 +40,6 @@ const handleResize = () => {
 };
 
 const visible = reactive({
-  storage: false,
-  deposit: false,
-  package: false,
   about: false,
   contact: false
 });
@@ -65,7 +61,7 @@ onMounted(() => {
       });
     },
     {
-      threshold: 0.15,
+      threshold: 0,
       rootMargin: '0px 0px -80px 0px'
     }
   );
@@ -86,29 +82,26 @@ onUnmounted(() => {
   <main id="content">
     <component :is="isMobile ? IntroMobile : IntroDesktop" />
 
-    <div :ref="(el) => (sectionRefs[0] = el)" data-section="storage" class="section-trigger reveal-section"
-      :class="{ 'is-visible': visible.storage }">
-      <component :is="isMobile ? StorageMobile : StorageDesktop" id="storage" />
+    <div class="section-trigger">
+      <component :is="isMobile ? StorageMobile : StorageDesktop" />
     </div>
 
-    <div :ref="(el) => (sectionRefs[1] = el)" data-section="deposit" class="section-trigger reveal-section"
-      :class="{ 'is-visible': visible.deposit }">
-      <Deposits id="deposit" />
+    <div class="section-trigger">
+      <Deposits />
     </div>
 
-    <div :ref="(el) => (sectionRefs[2] = el)" data-section="package" class="section-trigger reveal-section"
-      :class="{ 'is-visible': visible.package }">
-      <PackageDepot id="package" />
+    <div class="section-trigger">
+      <PackageDepot />
     </div>
 
-    <div :ref="(el) => (sectionRefs[3] = el)" data-section="about" class="section-trigger reveal-section"
+    <div :ref="(el) => (sectionRefs[0] = el)" data-section="about" class="section-trigger reveal-section"
       :class="{ 'is-visible': visible.about }">
-      <About id="about" />
+      <About />
     </div>
 
-    <div :ref="(el) => (sectionRefs[4] = el)" data-section="contact" class="section-trigger reveal-section"
+    <div :ref="(el) => (sectionRefs[1] = el)" data-section="contact" class="section-trigger reveal-section"
       :class="{ 'is-visible': visible.contact }">
-      <ContactForm id="contact" />
+      <ContactForm />
     </div>
   </main>
   <Footer id="footer" />
@@ -121,11 +114,7 @@ onUnmounted(() => {
   max-width: 1280px;
   margin: 0 auto;
   position: relative;
-  padding: 176px 24px 240px 24px;
-}
-
-.section-trigger {
-  min-height: 120px;
+  padding: 176px 0 0 24px;
 }
 
 .reveal-section {
@@ -139,22 +128,28 @@ onUnmounted(() => {
   transform: translateY(0);
 }
 
-#storage,
-#deposit,
-#package,
-#about,
-#contact {
-  margin-bottom: 20dvh;
-}
+.section-trigger {
+  margin: 0 auto 8rem;
 
-#storage {
-  margin-bottom: 40dvh;
+  &:last-child {
+    margin-bottom: 6rem;
+  }
 }
 
 @media (max-width: 768px) {
   #content {
     padding: 16dvh 0 0 0;
     margin: 0 24px;
+  }
+
+  .section-trigger {
+    margin-bottom: 5rem;
+    /* 80px tussen secties op mobiel */
+
+    &:last-child {
+      margin-bottom: 4rem;
+      /* 64px vóór de footer */
+    }
   }
 }
 </style>

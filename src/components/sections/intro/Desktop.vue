@@ -24,7 +24,7 @@ onUnmounted(() => {
             <div class="hero-left">
                 <Transition name="fade-up" appear>
                     <div class="hero-logo-wrapper">
-                        <img src="@/assets/logo.png" alt="Wibi Plein Logo" id="hero-logo"
+                        <img src="/assets/logo.png" alt="Wibi Plein Logo" id="hero-logo"
                             :class="{ 'scrolled': scrolled }" />
                     </div>
                 </Transition>
@@ -52,7 +52,17 @@ onUnmounted(() => {
 }
 
 #hero-intro {
-    width: 49%;
+    width: 50%;
+
+    :deep(.hero-frame),
+    :deep(.hero-frame::after) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+}
+
+.hero-logo-wrapper {
+    height: 36dvh;
 }
 
 .hero-section {
@@ -61,7 +71,7 @@ onUnmounted(() => {
     width: 100vw;
     position: relative;
     margin-bottom: 10dvh;
-    left: 50%;
+    left: 48.45%;
     transform: translateX(-50%);
 }
 

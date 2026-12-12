@@ -1,9 +1,7 @@
 <script setup>
 import Card from '@/components/cards/Small.vue';
 
-const getIconUrl = (name) => {
-  return new URL(`../../../assets/icon/${name}.png`, import.meta.url).href
-}
+const getIconUrl = (name) => `/assets/icon/${name}.png`
 
 const services = [
   {

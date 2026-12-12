@@ -34,7 +34,7 @@ onUnmounted(() => {
         :style="{ height: headerHeight }">
         <div id="nav-content">
             <a href="#" @click="closeMenu">
-                <img id="logo" src="@/assets/logo.png" alt="Wibi Plein Logo">
+                <img id="logo" src="/assets/logo.png" alt="Wibi Plein Logo">
             </a>
             <button class="hamburger" @click="toggleMenu" :class="{ 'active': isMenuOpen }" aria-label="Menu openen">
                 <span></span>

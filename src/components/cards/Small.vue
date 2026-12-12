@@ -61,7 +61,7 @@ defineProps({
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    margin-bottom: 1rem;
+    margin-bottom: 12px;
 
     .card-icon {
       max-width: 100%;
